@@ -1,0 +1,1078 @@
+{
+  "files": {
+    "PassFuse/Source/IntrinsicBatchSource.lean": {
+      "sha256": "4ff0aa9232292bdeab3285b9079820ef94af5f093e8351cd96e08c69e4323561",
+      "base": "IntrinsicBatchSource",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicCopyNames.lean": {
+      "sha256": "2a02c725a30560dd2091f47c6148489aa0a9416d4126818884ec175378d9c38f",
+      "base": "IntrinsicCopyNames",
+      "edits": [
+        [
+          50,
+          50,
+          "  | _,.clash q a b => .clash q (fun x => ty (a (σ.backward _ x))) (fun x => ty (b (σ.backward _ x)))\n  | _,.five q a b c d e => .five q (fun x => ty (a (σ.backward _ x))) (fun x => ty (b (σ.backward _ x))) (fun x => ty (c (σ.backward _ x))) (fun x => ty (d (σ.backward _ x))) (fun x => ty (e (σ.backward _ x)))\n\n  | _,.gates k g a => .gates k\n      (fun p i n => ty (g (fun j => σ.undo (p j)) i n))\n      (fun p => ty (a (fun j => σ.undo (p j))))\n"
+        ],
+        [
+          60,
+          61,
+          "  | base a => obtain ⟨r,a⟩ := a; cases a with\n    | eqv x y => exact congrArg (σ.forward _) h\n    | bot | mem | kont | proc | all | clash | five | gates => exact h\n"
+        ],
+        [
+          68,
+          69,
+          "  | .base ⟨_,.all s _⟩,p | .base ⟨_,.clash s ..⟩,p | .base ⟨_,.five s ..⟩,p => σ.forward s p\n\n  | .base ⟨_,.gates ..⟩,p => fun i => σ.setName (p i)\n"
+        ],
+        [
+          74,
+          75,
+          "  | .base ⟨_,.all s _⟩,p | .base ⟨_,.clash s ..⟩,p | .base ⟨_,.five s ..⟩,p => σ.backward s p\n\n  | .base ⟨_,.gates ..⟩,p => fun i => σ.undo (p i)\n"
+        ],
+        [
+          90,
+          90,
+          "    | clash s f g =>\n      change I.Carrier s at p\n      change [_,_] = [Tag.base ⟨_,σ.ty (f (σ.backward s (σ.forward s p)))⟩,\n        Tag.base ⟨_,σ.ty (g (σ.backward s (σ.forward s p)))⟩]\n      rw [σ.backward_forward]\n      rfl\n\n    | five s a b c d e =>\n      change I.Carrier s at p\n      change [_,_,_,_,_] = [Tag.base ⟨_,σ.ty (a (σ.backward s (σ.forward s p)))⟩,Tag.base ⟨_,σ.ty (b (σ.backward s (σ.forward s p)))⟩,Tag.base ⟨_,σ.ty (c (σ.backward s (σ.forward s p)))⟩,Tag.base ⟨_,σ.ty (d (σ.backward s (σ.forward s p)))⟩,Tag.base ⟨_,σ.ty (e (σ.backward s (σ.forward s p)))⟩]\n      rw [σ.backward_forward]\n      rfl\n\n    | gates k g a =>\n      change List.map σ.tag (_ ++ _) = _ ++ _\n      simp only [List.map_append, List.map_ofFn, List.map_cons, List.map_nil,\n        tag, outParam, Function.comp_def, σ.undoName]\n\n"
+        ],
+        [
+          98,
+          99,
+          "    | bot | kont | proc | eqv | all | clash | five => rfl\n    | gates k g a =>\n      change List.map σ.tag (_ ++ _) = _ ++ _\n      simp only [List.map_append, List.map_ofFn, List.map_cons, List.map_nil,\n        tag, inParam, Function.comp_def, σ.nameUndo]\n"
+        ],
+        [
+          142,
+          144,
+          "  | @unpack Γ d Y r D fits n m t p xs =>\n    exact .unpack fits n (σ.var m) (σ.var t) (σ.outParam (.base ⟨r,D n⟩) p) (σ.outArgs (.base ⟨r,D n⟩) p ▸ σ.vars xs)\n"
+        ],
+        [
+          306,
+          306,
+          "private theorem gateEnv (η : Env I B F) (k : Nat) (p : Fin k → I.Carrier S) :\n    σ.env (BM4UpperIntrinsicQuantified.gateEnvironment η k (fun j => σ.undo (p j))) =\n    BM4UpperIntrinsicQuantified.gateEnvironment (σ.env η) k p := by\n  induction k with\n  | zero => rfl\n  | succ k ih =>\n    change σ.env ((BM4UpperIntrinsicQuantified.gateEnvironment η k _).pushBound (σ.backward S (p 0))) = _\n    rw [σ.push, ih (fun j => p j.succ)]\n    rfl\n\nprivate theorem pushNumber (η : Env I B F) (t : I.Carrier N) :\n    σ.env (η.pushBound t) = (σ.env η).pushBound t := σ.push η t\n\nprivate theorem castTy {r s : Nat} (h : r = s) (a : Ty I r) :\n    σ.ty (h ▸ a : Ty I s) = (h ▸ σ.ty a : Ty I s) := by subst s; rfl\n\nprivate theorem gateAtom (a : BM4UpperIntrinsicQuantified.GateAtom F B) (η : Env I B F) :\n    σ.ty (a.value η) = a.value (σ.env η) := by\n  unfold BM4UpperIntrinsicQuantified.GateAtom.value\n  rw [σ.castTy, σ.publicType]\n\ntheorem publicRowType (a : BM4UpperIntrinsicQuantified.RowFormula F B) (η : Env I B F) :\n    σ.ty (a.value η) = a.value (σ.env η) := by\n  induction a with\n  | raw a => exact σ.publicType a η\n  | clash s a b ih jh =>\n    change Ty.clash s (fun x => σ.ty (a.value (η.pushBound (σ.backward s x))))\n      (fun x => σ.ty (b.value (η.pushBound (σ.backward s x)))) = Ty.clash s _ _\n    congr 1 <;> funext x <;> first | rw [ih,σ.push] | rw [jh,σ.push]\n\n  | five s a b c d e ai bi ci di ei =>\n    change Ty.five s (fun x => σ.ty (a.value (η.pushBound (σ.backward s x))))\n      (fun x => σ.ty (b.value (η.pushBound (σ.backward s x)))) (fun x => σ.ty (c.value (η.pushBound (σ.backward s x))))\n      (fun x => σ.ty (d.value (η.pushBound (σ.backward s x)))) (fun x => σ.ty (e.value (η.pushBound (σ.backward s x)))) = Ty.five s _ _ _ _ _\n    congr 1 <;> funext x <;> first | rw [ai,σ.push] | rw [bi,σ.push] | rw [ci,σ.push] | rw [di,σ.push] | rw [ei,σ.push]\n\n  | gates spec =>\n    change Ty.gates _ _ _ = Ty.gates _ _ _\n    congr 1\n    · funext p i t\n      change Ty.clash N _ _ = Ty.clash N _ _\n      congr 1 <;> funext u <;>\n        (rw [σ.gateAtom]; congr 1; simp only [σ.pushNumber, σ.gateEnv] <;> rfl)\n    · funext p\n      change σ.ty (spec.output.value _) = spec.output.value _\n      rw [σ.gateAtom, σ.gateEnv]\n\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicDeclarationHistory.lean": {
+      "sha256": "6fd94be72490838fc55a2198c0230423e0f3f26c4d016beaf2cb56fac728b608",
+      "base": "IntrinsicDeclarationHistory",
+      "edits": [
+        [
+          20,
+          21,
+          "  body : BM4UpperIntrinsicQuantified.RowFormula (N :: free) []\n"
+        ],
+        [
+          24,
+          25,
+          "  ⟨s.body.weight, fun n => s.body.value (s.assignment.pushFree n)⟩\n"
+        ],
+        [
+          34,
+          35,
+          "  apply congrArg (Sigma.mk (s.body.weight))\n"
+        ],
+        [
+          36,
+          39,
+          "  change s.body.value ((σ.env s.assignment).pushFree n) = σ.ty (s.body.value (s.assignment.pushFree n))\n  rw [σ.publicRowType]\n  apply congrArg (s.body.value)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicDescriptor.lean": {
+      "sha256": "cdcf22f171f381d1c9aa46b83bd1cc76e167799894883dd7f3546f7ca75d3d02",
+      "base": "IntrinsicDescriptor",
+      "edits": [
+        [
+          18,
+          19,
+          "  | .marker _ r _ => r\n"
+        ],
+        [
+          25,
+          25,
+          "  | .base ⟨_,.gates k g a⟩,p =>\n      List.ofFn (fun i : Fin k => Tag.marker (p i.succ) 1 (g p i)) ++ [.base ⟨0,a p⟩]\n"
+        ],
+        [
+          31,
+          33,
+          "  | .base ⟨_,.bot⟩ => False\n  | .base ⟨_,.eqv x y⟩ => x = y\n  | .base ⟨_,.kont ..⟩\n    | .base ⟨_,.proc ..⟩ | .base ⟨_,.all ..⟩ | .base ⟨_,.clash ..⟩ | .base ⟨_,.five ..⟩ | .base ⟨_,.gates ..⟩ => True\n"
+        ],
+        [
+          47,
+          48,
+          "      (fits : row (spec 0).target < V) (kind : Ordinary (spec 0).target)\n"
+        ],
+        [
+          60,
+          61,
+          "  | fresh {Γ d} (r : Nat) (D : I.Carrier N → Ty I r) (fits : r ≤ V)\n"
+        ],
+        [
+          62,
+          63,
+          "  | pack {Γ d Y r D} (fits : r ≤ V) (n : I.Carrier N) (m : Var Γ (.marker Y r D))\n"
+        ],
+        [
+          64,
+          66,
+          "  | unpack {Γ d Y r D} (fits : r ≤ V) (n : I.Carrier N) (m : Var Γ (.marker Y r D))\n      (token : Var Γ (.base (mem n Y))) (p : Param (.base ⟨r,D n⟩)) (xs : Vars Γ (args (.base ⟨r,D n⟩) p)) : Code I V Γ d\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicDescriptorHeap.lean": {
+      "sha256": "57d26e7e2ca2a50d3c4de994269b647a6dadc8b559547ff5d37969b877aeab0b",
+      "base": "IntrinsicDescriptorHeap",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicDescriptorMachine.lean": {
+      "sha256": "99a9e5080480363b931448920dc1a34c147bc192d89f348d2f4fe9ba69d78494",
+      "base": "IntrinsicDescriptorMachine",
+      "edits": [
+        [
+          24,
+          25,
+          "    | proc a b | clash _ a b =>\n"
+        ],
+        [
+          30,
+          30,
+          "    | five q a b c d e =>\n      rintro _ ⟨(_|(_|(_|(_|(_|i))))),h⟩\n      all_goals first | (cases h; dsimp [row,BM4UpperIntrinsicQuantified.peak]; omega) | simp [args,BM4UpperIntrinsicQuantified.args] at h\n\n    | gates k g a =>\n      intro t v\n      have member := List.mem_of_getElem? v.slot\n      change t ∈ List.ofFn _ ++ [_] at member\n      rcases List.mem_append.mp member with h | h\n      · obtain ⟨i,rfl⟩ := List.mem_ofFn.mp h\n        exact Nat.lt_succ_self _\n      · simp only [List.mem_singleton] at h\n        subst t; change 0 < 2; decide\n\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFuelAllocation.lean": {
+      "sha256": "a054e15d640da9373c4240e2aef0fb884e81d8cf0f0b66fda1f8e4cf889ac703",
+      "base": "IntrinsicFuelAllocation",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          22,
+          23,
+          "open BM4PassiveAllocation (Site)\n"
+        ],
+        [
+          27,
+          29,
+          "  ordered : ∀ i j, i<j → BM4Passive.link w.matrix.val.raw H (mark i) (mark j) = true\n  endEdge : ∀ i, BM4Passive.link w.matrix.val.raw H (mark i) tip = true\n"
+        ],
+        [
+          38,
+          43,
+          "    (keep : ∀ {i j}, j < w.active → BM4Passive.link w.matrix.val.raw H i j = true →\n      BM4Passive.link w'.matrix.val.raw H i j = true)\n    (saved : ∀ {i}, BM4Passive.link w.matrix.val.raw H i tip = true →\n      BM4Passive.link w'.matrix.val.raw H i dest = true) : Chain w' H dest d :=\n  ⟨c.mark, fun i j lt => keep (Nat.lt_trans (BM4Passive.link_lt (c.endEdge j)) inside) (c.ordered i j lt),\n"
+        ],
+        [
+          48,
+          49,
+          "    (site.installEdges addr (Nat.le_trans (Nat.le_of_lt (BM4Passive.link_lt (c.endEdge j))) inside) H).trans (c.ordered i j lt),\n"
+        ],
+        [
+          56,
+          59,
+          "  active : ∀ i k, k < H → BM4Passive.link w.matrix.val.raw k (mark i) w.active = true\n  ordered : ∀ i j, i<j → ∀ k < H, BM4Passive.link w.matrix.val.raw k (mark i) (mark j) = true\n  held : ∀ i {a} (x : Var Γ a), BM4Passive.link w.matrix.val.raw (row a) (env x).col (mark i) = true\n"
+        ],
+        [
+          74,
+          78,
+          "  incomingSlot : ∀ j {k i}, k<H → BM4Passive.link w.matrix.val.raw k i w.active = true →\n    BM4Passive.link world.matrix.val.raw k i (reserve.mark j) = true\n  incomingRun : ∀ {k i}, k<H → BM4Passive.link w.matrix.val.raw k i w.active = true →\n    BM4Passive.link world.matrix.val.raw k i world.active = true\n"
+        ],
+        [
+          87,
+          88,
+          "  let g := BM4Passive.reserveFromEdge wf w positive (c.endEdge (Fin.last d)) n (offset+n)\n"
+        ],
+        [
+          96,
+          97,
+          "      have step := BM4Passive.link_lt (g.chain i ⟨j+1,hj⟩ (Nat.lt_succ_self j) 0 positive)\n"
+        ],
+        [
+          100,
+          102,
+          "     fun i l lt => (BM4Passive.preservedEdge g.parents\n        (BM4Passive.link_lt (c.endEdge l.castSucc))) (c.ordered i.castSucc l.castSucc lt),\n"
+        ],
+        [
+          105,
+          107,
+          "    ⟨v.value,v.valid.prefix (BM4Passive.link_lt v.edge) (fun _ h => h) g.labels\n      (BM4Passive.preservedEdge g.parents),g.last ▸ g.incoming (Fin.last _) (below x) v.edge⟩\n"
+        ],
+        [
+          136,
+          137,
+          "  have limit (i : Fin n) := Nat.le_of_lt (BM4Passive.link_lt (b.active i.succ (row t) low))\n"
+        ],
+        [
+          138,
+          139,
+          "  refine ⟨fun i => b.mark i.succ,fun i => (same _ (Nat.ne_of_gt (BM4Passive.link_lt (linked i)))).trans (b.vacant i.succ),\n"
+        ],
+        [
+          144,
+          145,
+          "      change BM4Passive.link _ (row t) (next Var.newest).col _ = true\n"
+        ],
+        [
+          148,
+          149,
+          "      change BM4Passive.link _ (row a) (next x.weaken).col _ = true\n"
+        ],
+        [
+          170,
+          171,
+          "  ⟨((b.saved 0).resize _ addr (Nat.le_of_lt (BM4Passive.link_lt (b.active 0 r low)))).take saved,\n"
+        ],
+        [
+          212,
+          214,
+          "  edges : ∀ {k i j}, j≤w.active → BM4Passive.link w.matrix.val.raw k i j=true →\n    BM4Passive.link world.matrix.val.raw k i j=true\n"
+        ],
+        [
+          244,
+          246,
+          "      have prior : v.col ≤ installed.world.active := Nat.le_of_lt (BM4Passive.link_lt v.edge)\n      exact ⟨⟨chain.mark,fun i j lt => rest.edges (Nat.le_trans (Nat.le_of_lt (BM4Passive.link_lt (chain.endEdge j))) prior)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFueledDispatch.lean": {
+      "sha256": "2d3e3d5409bbcc72c2f4e823060af70a54ecb08022af9307f6a8fd890bd07eca",
+      "base": "IntrinsicFueledDispatch",
+      "edits": [
+        [
+          29,
+          31,
+          "  ⟨Item1OracleExecution.allowance H d,fun _ => 0,d,by\n    change d < ((validSeed (H+1)).expand (d+1)).raw.length\n"
+        ],
+        [
+          34,
+          37,
+          "by\n  cases H with\n  | zero =>\n    exact ⟨Fin.val,fun _ _ h => decide_eq_true h,fun i => decide_eq_true i.isLt⟩\n  | succ H =>\n    exact ⟨Fin.val,fun _i j lt => (Item1Reduction.Copy.seed_copy_levels (H+1) (d+1) lt\n        (Nat.le_trans (Nat.le_of_lt j.isLt) (Nat.le_succ _))).2 (Nat.lt_succ_self _),\n      fun i => (Item1Reduction.Copy.seed_copy_levels (H+1) (d+1) i.isLt (Nat.le_succ _)).2 (Nat.lt_succ_self _)⟩\n"
+        ],
+        [
+          39,
+          41,
+          "    GeneratedStrictDescent (initialWorld H d).matrix (Item1Reduction.Oracle.seedMatrix (H+1)) :=\n  .single (Item1OracleExecution.enter H d)\n"
+        ],
+        [
+          80,
+          81,
+          "  | unpack cap _ m t p xs => exact BM4UpperIntrinsicStoredTransfers.openToken wf q cap m t p xs\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFueledExecution.lean": {
+      "sha256": "a9c9255042378c621a52da22be5bb5fb6aa068744ed7e935f4fffed498df598f",
+      "base": "IntrinsicFueledExecution",
+      "edits": [
+        [
+          44,
+          46,
+          "  | unpack cap n m t p xs =>\n    have live := BM4UpperIntrinsicFuelUnpack.openToken_funded wf q cap m t p xs v.heap\n"
+        ],
+        [
+          83,
+          84,
+          "    GeneratedStrictDescent (start src V d code).state.world.matrix (Item1Reduction.Oracle.seedMatrix (V+2)) :=\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFueledReply.lean": {
+      "sha256": "a86a8ade2aa10df8b4a57ae55301b57c5d9b88dabb95d46dc96ca59f05a2eb99",
+      "base": "IntrinsicFueledReply",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          67,
+          68,
+          "    exact (paid old).prefix v.valid (BM4Passive.link_lt v.edge)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFuelUnpack.lean": {
+      "sha256": "2a6f0cc9ddb33370e95578632e8305f9e9b3e901569560c24746e57d29567d72",
+      "base": "IntrinsicFuelUnpack",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          6,
+          7,
+          "open Item1IntrinsicCode (Var Vars)\n"
+        ],
+        [
+          36,
+          39,
+          "    {Y r D n} (wide : r ≤ V) (m : Var q.context (.marker Y r D)) (t : Var q.context (Token n Y))\n    (p : BM4UpperIntrinsicDescriptor.Param (.base ⟨r,D n⟩)) (xs : Vars q.context (BM4UpperIntrinsicDescriptor.args (.base ⟨r,D n⟩) p)) (paid : EnvFunded H q.env) :\n    let out := (openToken wf q wide m t p xs).out\n"
+        ],
+        [
+          41,
+          42,
+          ""
+        ],
+        [
+          44,
+          46,
+          "  have registered : BM4Passive.link q.world.matrix.val.raw (r) key.col token.col = true := by\n    change BM4Passive.link _ _ key.value.col token.col = true\n"
+        ],
+        [
+          47,
+          49,
+          "  let before := BM4Passive.link_lt token.edge\n  let move := BM4Passive.openFromEdge wf q.world (fields.payload.valid.callablePositive p) key.edge registered before 0\n"
+        ],
+        [
+          52,
+          54,
+          ""
+        ],
+        [
+          55,
+          56,
+          "    apply fieldPaid.copy val.valid c (Nat.lt_of_lt_of_eq (Nat.lt_trans (BM4Passive.link_lt val.edge) before) move.atUse.symm)\n"
+        ],
+        [
+          57,
+          58,
+          "    change BM4Passive.link _ _ (copyColumn move.expansion 1 i) (copyColumn move.expansion 1 j) = true\n"
+        ],
+        [
+          61,
+          63,
+          "  rintro a ⟨(_|i),hit⟩\n"
+        ],
+        [
+          64,
+          65,
+          "  · let v := q.env (xs.get ⟨i,hit⟩)\n    exact (paid (xs.get ⟨i,hit⟩)).prefix v.valid (BM4Passive.link_lt v.edge)\n      (BM4Passive.preservedEdge move.parents)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFundedAllocation.lean": {
+      "sha256": "a7e85d4485f76eca6645d2928cabbd6b7e61a74f4e4961b9edc202c41d6a369f",
+      "base": "IntrinsicFundedAllocation",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          31,
+          33,
+          "  exact (paid x).prefix (env x).valid (BM4Passive.link_lt (env x).edge)\n    (fun hi link => BM4Passive.preservedEdge b.parents hi link)\n"
+        ],
+        [
+          37,
+          38,
+          "  (paid x).prefix (env x).valid (BM4Passive.link_lt (env x).edge) (fun hi link =>\n"
+        ],
+        [
+          72,
+          73,
+          "theorem fresh (b : Reserve env H d (n+1)) {r D} (low : r < H)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicFundedBatch.lean": {
+      "sha256": "5d2d770c7f0c4ae0fd74bfb0d45be9ac2128f5370ada4c74702253191cee8265",
+      "base": "IntrinsicFundedBatch",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicLinkedExecution.lean": {
+      "sha256": "fca95084dc9be679e278699aac09cdf0bbc032a8e440d4e0142ecebefe209be5",
+      "base": "IntrinsicLinkedExecution",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicLinkedInternal.lean": {
+      "sha256": "8c82b388b9a907eaf92973a4b5a631669f2e6d07d695c217b43eb6fa1c045bb6",
+      "base": "IntrinsicLinkedInternal",
+      "edits": [
+        [
+          56,
+          57,
+          "  | unpack cap n m t p xs => exact BM4UpperIntrinsicSourceTransfer.unpackWith wf q cap m t p xs P externalName R heap\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicMarkerParameters.lean": {
+      "sha256": "fd3cb5bc303b845517ff3afafbd5ec516811ff22df2a5a9446090e95fb1efea8",
+      "base": "IntrinsicMarkerParameters",
+      "edits": [
+        [
+          91,
+          92,
+          "    (old : Earlier source η marker) (φ : BM4UpperIntrinsicQuantified.RowFormula (N::F) [])\n"
+        ],
+        [
+          93,
+          99,
+          "    (copyNames source c).ty (φ.value (η.pushFree n)) = φ.value (η.pushFree n) := by\n  rw [(copyNames source c).publicRowType]\n  apply congrArg φ.value\n  apply Env.ext\n  · intro _ v; cases v\n  · intro s v\n    cases s with\n    | num => rfl\n    | set => cases v with | there p => exact fixedName source c (fun i h => pivot ▸ old p i h)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicReceiptHistory.lean": {
+      "sha256": "5ca2bffb68af3fe38904e4898fa46baf5ffb45b808ca9eb7a68d3f1d89f7c34a",
+      "base": "IntrinsicReceiptHistory",
+      "edits": [
+        [
+          62,
+          63,
+          "    | kont | bot | proc | all | eqv | clash | five | gates => cases eq\n"
+        ],
+        [
+          98,
+          99,
+          "theorem unpack (wf : WellFounded GeneratedStrictDescent) (q : State src V) {Y r D n} (wide : r≤V)\n"
+        ],
+        [
+          100,
+          102,
+          "    (p : BM4UpperIntrinsicDescriptor.Param (.base ⟨r,D n⟩)) (xs : Vars q.context (BM4UpperIntrinsicDescriptor.args (.base ⟨r,D n⟩) p)) (away : External src P) (old : EnvSeen P history q.env) :\n    EnvSeen P history (BM4UpperIntrinsicStoredTransfers.openToken wf q wide m t p xs).out.env := by\n"
+        ],
+        [
+          106,
+          108,
+          "  rintro a ⟨(_|i),tag⟩\n"
+        ],
+        [
+          109,
+          110,
+          "  · exact old (xs.get ⟨i,tag⟩)\n"
+        ],
+        [
+          161,
+          162,
+          "  | unpack cap n m t p xs => intro a x; exact unpack wf q cap m t p xs away heap x\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicRenamedHeap.lean": {
+      "sha256": "73ea95e7b7f82d713b5e1c2d1dc719d89bd3bea593f705ba2f3bd9c1d8f2a49f",
+      "base": "IntrinsicRenamedHeap",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicSevenBatch.lean": {
+      "sha256": "ddbd1b327988827f2314d6b620d939d7d7906629228c8417c5b63d9afef14cdd",
+      "base": "IntrinsicSevenBatch",
+      "edits": [
+        [
+          29,
+          30,
+          "    exact .alloc kind refs (body 0) (Nat.lt_trans fits high) paid\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicSourceRanking.lean": {
+      "sha256": "fa65db54b6baf703d19fe728eddeb747d938cc320d6fc174060517dccf821ab9",
+      "base": "IntrinsicSourceRanking",
+      "edits": [
+        [
+          122,
+          123,
+          "      (∀ x, GeneratedStrictDescent (f x) (Item1Reduction.Oracle.seedMatrix (V+2))) ∧\n"
+        ],
+        [
+          135,
+          136,
+          "    ∃ f : I.Carrier N → {a : GeneratedArray // GeneratedStrictDescent a (Item1Reduction.Oracle.seedMatrix (V+2))},\n"
+        ],
+        [
+          138,
+          139,
+          "  let f (x : I.Carrier N) := (⟨g x,bound x⟩ : {a : GeneratedArray // GeneratedStrictDescent a (Item1Reduction.Oracle.seedMatrix (V+2))})\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicSourceTransfer.lean": {
+      "sha256": "63a92aefe5914f098df34202f84a00845f7d7b58fca2ff6c7ef55ffeeee2ce4a",
+      "base": "IntrinsicSourceTransfer",
+      "edits": [
+        [
+          54,
+          56,
+          "    {Y r D n} (wide : r ≤ V) (m : Var q.context (.marker Y r D)) (t : Var q.context (Token n Y))\n    (p : BM4UpperIntrinsicDescriptor.Param (.base ⟨r,D n⟩)) (xs : Vars q.context (BM4UpperIntrinsicDescriptor.args (.base ⟨r,D n⟩) p)) (transport : ∀ {a : ValidArray} (c : ExpansionContext a) Z query, ok Z query → ok ((BM4UpperIntrinsicCopyNames.copyNames src c).setName Z) query)\n"
+        ],
+        [
+          57,
+          58,
+          "    let out := (BM4UpperIntrinsicStoredTransfers.openToken wf q wide m t p xs).out\n"
+        ],
+        [
+          64,
+          66,
+          "  rintro a ⟨(_|i),tag⟩\n"
+        ],
+        [
+          67,
+          68,
+          "  · exact known (xs.get ⟨i,tag⟩)\n"
+        ],
+        [
+          70,
+          72,
+          "    {Y r D n} (wide : r ≤ V) (m : Var q.context (.marker Y r D)) (t : Var q.context (Token n Y))\n    (p : BM4UpperIntrinsicDescriptor.Param (.base ⟨r,D n⟩)) (xs : Vars q.context (BM4UpperIntrinsicDescriptor.args (.base ⟨r,D n⟩) p)) (P : I.Carrier S) (away : External src P) (R : BM4UpperIntrinsicSourceTree.Comparison I)\n"
+        ],
+        [
+          73,
+          74,
+          "    let out := (BM4UpperIntrinsicStoredTransfers.openToken wf q wide m t p xs).out\n"
+        ],
+        [
+          75,
+          76,
+          "  unpackTransport wf q wide m t p xs (fun c => Permits.copy src c away) known\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicSourceTree.lean": {
+      "sha256": "13166b4bc82381dbfe642a842b6318e1c7b505643d14172a188247ade192ad10",
+      "base": "IntrinsicSourceTree",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicStoredAllocation.lean": {
+      "sha256": "607ea7109d50d42d7742c25c5b50539252a6fe25c34ef8a581ebfc5996214ff1",
+      "base": "IntrinsicStoredAllocation",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          17,
+          18,
+          "open BM4PassiveAllocation (Site)\n"
+        ],
+        [
+          30,
+          31,
+          "  held : ∀ {a} (x : Var Γ a), BM4Passive.link w.matrix.val.raw (row a) (env x).value.col site.binder = true\n"
+        ],
+        [
+          51,
+          52,
+          "    have inside := Nat.lt_trans before (BM4Passive.link_lt site.reserved)\n"
+        ],
+        [
+          54,
+          55,
+          "      (fun x => ih x (Nat.lt_trans (BM4Passive.link_lt (links x)) before))\n"
+        ],
+        [
+          72,
+          74,
+          "      (fun x => (site.installEdges addr (Nat.le_of_lt (BM4Passive.link_lt site.reserved)) _).trans (ready.held (refs.get x)))\n      (fun x => keep (env (refs.get x)).valid site (BM4Passive.link_lt (ready.held (refs.get x))) addr decls)\n"
+        ],
+        [
+          82,
+          83,
+          "    exact ⟨(env x).value,keep (env x).valid site (BM4Passive.link_lt (ready.held x)) addr decls,\n"
+        ],
+        [
+          91,
+          92,
+          "    (by cases t with | marker => exact False.elim kind | base a => obtain ⟨_,t⟩ := a; cases t <;> first | exact kind | trivial | exact False.elim kind)\n"
+        ],
+        [
+          116,
+          117,
+          "    {r D} (ready : Ready env (r)) (info : SourceAt source table ready.site.binder r D)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicStoredExecution.lean": {
+      "sha256": "5b2b761e716f347c93e181dcd49cfe7ba6b3456e2a3fda8e11cc8c914a62644c",
+      "base": "IntrinsicStoredExecution",
+      "edits": [
+        [
+          22,
+          23,
+          "  | _, .fresh r D _ _ => (site : Ready q.env (r)) × SourceAt src q.table site.site.binder r D\n"
+        ],
+        [
+          32,
+          33,
+          "  | unpack fits n m t p xs => exact BM4UpperIntrinsicStoredTransfers.openToken wf q fits m t p xs\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicStoredFuel.lean": {
+      "sha256": "3d0fb3be9622666045e914ed49ff9a877b3ce38ab7434636c881bb55c19e9b59",
+      "base": "IntrinsicStoredFuel",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          47,
+          49,
+          "    (edges : ∀ {k i j}, j<endCol → BM4Passive.link w.matrix.val.raw k i j=true →\n      BM4Passive.link w'.matrix.val.raw k i j=true) : Funded w' H v := by\n"
+        ],
+        [
+          52,
+          53,
+          "      ⟨chain.mark,fun i j lt => edges (Nat.lt_trans (BM4Passive.link_lt (chain.endEdge j)) before) (chain.ordered i j lt),\n"
+        ],
+        [
+          54,
+          55,
+          "      (fun x => ih x (ok.child x) (Nat.lt_trans (BM4Passive.link_lt (ok.edge x)) before))\n"
+        ],
+        [
+          58,
+          60,
+          "    (edges : ∀ {k i j}, j<c.lastIndex → BM4Passive.link w.matrix.val.raw k i j=true →\n      BM4Passive.link w'.matrix.val.raw k (copyColumn c 1 i) (copyColumn c 1 j)=true) :\n"
+        ],
+        [
+          68,
+          69,
+          "       fun i j lt => edges (Nat.lt_trans (BM4Passive.link_lt (chain.endEdge j)) before) (chain.ordered i j lt),\n"
+        ],
+        [
+          76,
+          77,
+          "      ih j (ok.child j) (Nat.lt_trans (BM4Passive.link_lt (ok.edge j)) before)\n"
+        ],
+        [
+          99,
+          102,
+          "  let g := BM4Passive.callFromEdge wf q.world (target.valid.callablePositive p) target.edge target.value.grade\n  have before := BM4Passive.link_lt target.edge\n  refine ⟨⟨(paid f).chain.transfer before (fun inside link => BM4Passive.preservedEdge g.parents inside link)\n"
+        ],
+        [
+          106,
+          108,
+          "    exact (paid (xs.get x)).prefix v.valid (BM4Passive.link_lt v.edge)\n      (fun hi l => BM4Passive.preservedEdge g.parents hi l)\n"
+        ],
+        [
+          110,
+          112,
+          "      (Nat.lt_trans (BM4Passive.link_lt (target.valid.edge x)) before)\n      (fun hi l => BM4Passive.preservedEdge g.parents hi l)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicStoredLookup.lean": {
+      "sha256": "2ba8fe89f318ad5c580537cb8a215eca2aae719458bac3780579129b46c0f5b6",
+      "base": "IntrinsicStoredLookup",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicStoredTransfers.lean": {
+      "sha256": "be943263012e12d446992cdf46668019b8026f9e62100aa3048d6b0c0fcbb945",
+      "base": "IntrinsicStoredTransfers",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          60,
+          61,
+          "  let g := BM4Passive.callFromEdge wf q.world (target.valid.callablePositive p) target.edge target.value.grade\n"
+        ],
+        [
+          65,
+          66,
+          "    exact ⟨v.value,v.valid.prefix (BM4Passive.link_lt v.edge) (fun _ h => h) g.labels (BM4Passive.preservedEdge g.parents),\n"
+        ],
+        [
+          71,
+          72,
+          "      (Nat.lt_trans (BM4Passive.link_lt link) (BM4Passive.link_lt target.edge)) (fun _ h => h) g.labels (BM4Passive.preservedEdge g.parents),\n"
+        ],
+        [
+          85,
+          92,
+          "private def forwardEnv {tab : Directory I} {w : World} {t : Tag I} {l : List (Tag I)}\n    (v : Ref (V := V) src tab w w.active t) (actual : BM4UpperIntrinsicStoredValue.Env (V := V) src tab w w.active l) :\n    BM4UpperIntrinsicStoredValue.Env (V := V) src tab w w.active (t::l) := by\n  rintro a ⟨(_|i),hit⟩\n  · cases hit; exact v\n  · exact actual ⟨i,hit⟩\n"
+        ],
+        [
+          96,
+          98,
+          "    {Y r D n} (wide : r ≤ V) (m : Var q.context (.marker Y r D)) (t : Var q.context (Token n Y))\n    (p : BM4UpperIntrinsicDescriptor.Param (.base ⟨r,D n⟩)) (xs : Vars q.context (BM4UpperIntrinsicDescriptor.args (.base ⟨r,D n⟩) p)) : Step q := by\n"
+        ],
+        [
+          100,
+          101,
+          ""
+        ],
+        [
+          102,
+          106,
+          "  have registered : BM4Passive.link q.world.matrix.val.raw (r) key.col token.col = true :=\n    by change BM4Passive.link _ _ key.value.col token.col = true; rw [←fields.keyAt]; exact fields.key.edge\n  let before := BM4Passive.link_lt token.edge\n  let move := BM4Passive.openFromEdge wf q.world (fields.payload.valid.callablePositive p) key.edge registered before 0\n"
+        ],
+        [
+          111,
+          112,
+          "  let pos := BM4Passive.link_lt val.edge\n"
+        ],
+        [
+          115,
+          117,
+          "  have edges {l i j} (hj : j<c.lastIndex) (e : BM4Passive.link q.world.matrix.val.raw l i j = true) :\n      BM4Passive.link move.world.matrix.val.raw l (Item1RankedReference.copyColumn c 1 i) (Item1RankedReference.copyColumn c 1 j) = true := by\n"
+        ],
+        [
+          120,
+          121,
+          "  have reaches : BM4Passive.link move.world.matrix.val.raw (row (σ.tag (.base ⟨r,D n⟩))) copy.col move.world.active = true := by\n"
+        ],
+        [
+          126,
+          132,
+          "  let returned : Ref (V := V) src newTab move.world move.world.active (.base ⟨r,D n⟩) := Eq.rec (motive := fun tag _ => Ref (V := V) src newTab move.world move.world.active tag) copied stable\n  let retained : BM4UpperIntrinsicStoredValue.Env (V := V) src newTab move.world move.world.active\n      (args (.base ⟨r,D n⟩) p) := by\n    intro a x\n    let v := q.env (xs.get x)\n    exact ⟨v.value,v.valid.prefix (BM4Passive.link_lt v.edge)\n      (fun lo d => d.retained src c (inside lo)) move.labels (BM4Passive.preservedEdge move.parents),\n      move.incoming (BM4UpperIntrinsicDescriptorMachine.lower (.base ⟨r,D n⟩) p x) v.edge⟩\n  exact ⟨⟨move.world,newTab,q.history.copy c,_,BM4UpperIntrinsicUnpack.forward wide p,forwardEnv returned (@retained),\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicStoredValue.lean": {
+      "sha256": "86eb39a41cd25579ca6b89813510cd28390b403ff0e276e85a962d8b76c72911",
+      "base": "IntrinsicStoredValue",
+      "edits": [
+        [
+          0,
+          0,
+          "import PassSite\n"
+        ],
+        [
+          58,
+          60,
+          "  | .base ⟨_,.bot⟩, _, _ => False\n  | .base ⟨_,.eqv x y⟩, _, _ => x = y\n  | .base ⟨_,.kont ..⟩, _, _\n    | .base ⟨_,.proc ..⟩, _, _ | .base ⟨_,.all ..⟩, _, _ | .base ⟨_,.clash ..⟩, _, _ | .base ⟨_,.five ..⟩, _, _ | .base ⟨_,.gates ..⟩, _, _ => True\n"
+        ],
+        [
+          64,
+          65,
+          "      (edges : ∀ {a} (x : Var caps a), BM4Passive.link w.matrix.val.raw (row a) (kids x).col col = true)\n"
+        ],
+        [
+          75,
+          76,
+          "    BM4Passive.link w.matrix.val.raw (row a) (v.child x).col v.col = true := by\n"
+        ],
+        [
+          80,
+          80,
+          "\ntheorem callablePositive (h : Valid source table w v) (p : Param t) : 0 < row t := by\n  cases t with\n  | marker => exact nomatch p\n  | base t =>\n    obtain ⟨r,t⟩ := t\n    cases t with\n    | bot => exact (show False from h.shape).elim\n    | mem => exact nomatch p\n    | eqv x y => exact (p.down (show x = y from h.shape)).elim\n    | kont | proc | all | clash | five | gates => exact Nat.zero_lt_succ _\n"
+        ],
+        [
+          86,
+          87,
+          "  edge : BM4Passive.link w.matrix.val.raw (row t) value.col endpoint = true\n"
+        ],
+        [
+          97,
+          99,
+          "    (edges : ∀ {k i j}, j<w.active → BM4Passive.link w.matrix.val.raw k i j = true →\n      BM4Passive.link w'.matrix.val.raw k i j = true) : Valid source table' w' v := by\n"
+        ],
+        [
+          103,
+          104,
+          "      (fun v => ih v (Nat.lt_trans (BM4Passive.link_lt (links v)) before))\n"
+        ],
+        [
+          167,
+          168,
+          "    | bot => exact sh\n    | eqv x y => exact congrArg (σ.forward _) sh\n    | kont | proc | all | clash | five | gates => exact True.intro\n"
+        ],
+        [
+          174,
+          176,
+          "    (edges : ∀ {k i j}, j<c.lastIndex → BM4Passive.link w.matrix.val.raw k i j = true →\n      BM4Passive.link w'.matrix.val.raw k (copyColumn c 1 i) (copyColumn c 1 j) = true) :\n"
+        ],
+        [
+          187,
+          188,
+          "      change BM4Passive.link w'.matrix.val.raw (row (σ.tag a))\n"
+        ],
+        [
+          197,
+          198,
+          "      exact ih x (Nat.lt_trans (BM4Passive.link_lt (links x)) before)\n"
+        ]
+      ]
+    },
+    "PassFuse/Source/IntrinsicTokenOrigin.lean": {
+      "sha256": "826effdf81d80601998e1f4ca92dff8d77e5d81050bd42b68607637b311fa938",
+      "base": "IntrinsicTokenOrigin",
+      "edits": []
+    },
+    "PassFuse/Source/IntrinsicUnpack.lean": {
+      "sha256": "526b9f0ca1486ec801055e950d9a64a5805bfb0c3c4384283c822e36f1dc76c6",
+      "base": "IntrinsicUnpack",
+      "edits": [
+        [
+          14,
+          19,
+          "open Item1IntrinsicCode (Vars)\n\n/-- Apply the copied payload directly to the retained tuple. -/\ndef forward {r} {a : Ty I r} (wide : r ≤ V) (p : Param (.base ⟨r,a⟩)) :\n    (signature I V).Label (.base ⟨r,a⟩ :: args (.base ⟨r,a⟩) p) :=\n  ⟨0,.call (t := .base ⟨r,a⟩) wide .newest p (Vars.id _).weaken⟩\n"
+        ]
+      ]
+    },
+    "RowFuse/Source/IntrinsicQuantified.lean": {
+      "sha256": "6b5e43235ab862eeb0de7d5731be0d524af3714b2c71ef16388e9d9fc518a04d",
+      "base": "IntrinsicQuantified",
+      "edits": [
+        [
+          17,
+          17,
+          "abbrev peak (i j k l m : Nat) := max i (max j (max k (max l m)))\n\nabbrev GateNames (I : Structure sig) (k : Nat) := Fin (k+1) → I.Carrier S\n\n"
+        ],
+        [
+          24,
+          24,
+          "\n  | clash (q : sig.SortSymbol) {r s} (a : I.Carrier q → Ty I r) (b : I.Carrier q → Ty I s) :\n      Ty I (max r s + 1)\n\n  | five (q : sig.SortSymbol) {i j k l m : Nat}\n      (a : I.Carrier q → Ty I i) (b : I.Carrier q → Ty I j) (c : I.Carrier q → Ty I k)\n      (d : I.Carrier q → Ty I l) (e : I.Carrier q → Ty I m) : Ty I (peak i j k l m + 1)\n\n  | gates (k : Nat) (bodies : GateNames I k → Fin k → I.Carrier N → Ty I 1)\n      (output : GateNames I k → Ty I 0) : Ty I 2\n"
+        ],
+        [
+          54,
+          55,
+          "  | ⟨_,.all s _⟩ | ⟨_,.clash s ..⟩ | ⟨_,.five s ..⟩ => I.Carrier s\n\n  | ⟨_,.gates k ..⟩ => GateNames I k\n\nabbrev clash {q} {r s} (a : I.Carrier q → Ty I r) (b : I.Carrier q → Ty I s) : Tag I := ⟨_,.clash q a b⟩\n\nabbrev five {q} {i j k l m} (a : I.Carrier q → Ty I i) (b : I.Carrier q → Ty I j)\n    (c : I.Carrier q → Ty I k) (d : I.Carrier q → Ty I l) (e : I.Carrier q → Ty I m) : Tag I :=\n  ⟨_,.five q a b c d e⟩\n"
+        ],
+        [
+          62,
+          62,
+          "  | ⟨_,.clash _ a b⟩,p => [⟨_,a p⟩,⟨_,b p⟩]\n  | ⟨_,.five _ a b c d e⟩,p => [⟨_,a p⟩,⟨_,b p⟩,⟨_,c p⟩,⟨_,d p⟩,⟨_,e p⟩]\n\n  | ⟨_,.gates _ _ a⟩,p => [⟨0,a p⟩]\n\n/-- The descriptor evaluator supplies the declaration markers in addition to\n    the base argument listed above. -/\ndef gateEnvironment {B F : SortContext sig} (η : Env I B F) : (k : Nat) →\n    (Fin k → I.Carrier S) → Env I (List.replicate k S ++ B) F\n  | 0, _ => η\n  | k+1, p => (gateEnvironment η k (fun i => p i.succ)).pushBound (p 0)\n"
+        ],
+        [
+          100,
+          100,
+          "\n/-- Literal source schemes. The new binder denotes ∀x, ¬(A(x) ∧ B(x)). -/\nstructure GateAtom (F B : SortContext sig) where\n  formula : Formula sig B F\n  atomic : rank formula = 0\n\ndef GateAtom.value (a : GateAtom F B) (η : Env I B F) : Ty I 0 :=\n  a.atomic ▸ readTy a.formula η\n\nstructure GateSpec (F B : SortContext sig) (k : Nat) where\n  left : Fin k → GateAtom F (N :: N :: (List.replicate (k+1) S ++ B))\n  right : Fin k → GateAtom F (N :: N :: (List.replicate (k+1) S ++ B))\n  output : GateAtom F (List.replicate (k+1) S ++ B)\n\ndef GateSpec.body (g : GateSpec F B k) (η : Env I B F) (p : GateNames I k)\n    (i : Fin k) (t : I.Carrier N) : Ty I 1 :=\n  let env := (gateEnvironment η (k+1) p).pushBound t\n  .clash N (fun u => (g.left i).value (env.pushBound u))\n    (fun u => (g.right i).value (env.pushBound u))\n\ndef GateSpec.root (g : GateSpec F B k) (η : Env I B F) (p : GateNames I k) : Ty I 0 :=\n  g.output.value (gateEnvironment η (k+1) p)\n\ninductive RowFormula (F : SortContext sig) : SortContext sig → Type where\n  | raw {B : SortContext sig} (a : Formula sig B F) : RowFormula F B\n  | clash {B : SortContext sig} (q : sig.SortSymbol) (a b : RowFormula F (q::B)) : RowFormula F B\n\n  | five {B : SortContext sig} (q : sig.SortSymbol) (a b c d e : RowFormula F (q::B)) : RowFormula F B\n\n  | gates {B k} (spec : GateSpec F B k) : RowFormula F B\n\ndef RowFormula.weight : {B : SortContext sig} → RowFormula F B → Nat\n  | _, .raw a => rank a\n  | _, .clash _ a b => max a.weight b.weight + 1\n\n  | _, .five _ a b c d e => peak a.weight b.weight c.weight d.weight e.weight + 1\n\n  | _, .gates _ => 2\n\ndef RowFormula.value : {B : SortContext sig} → (a : RowFormula F B) → Env I B F → Ty I a.weight\n  | _, .raw a, η => readTy a η\n  | _, .clash q a b, η => .clash q (fun x => a.value (η.pushBound x)) (fun x => b.value (η.pushBound x))\n\n  | _, .five q a b c d e, η => .five q (fun x => a.value (η.pushBound x)) (fun x => b.value (η.pushBound x))\n    (fun x => c.value (η.pushBound x)) (fun x => d.value (η.pushBound x)) (fun x => e.value (η.pushBound x))\n\n  | _, .gates (k := k) spec, η => .gates k (spec.body η) (spec.root η)\n"
+        ]
+      ]
+    },
+    "PassGeometryTypes.lean": {
+      "sha256": "01021b340461e35b4e02dedbcc03c56fc69a4f4d415cb3ac5183bdd3698d1d5b",
+      "parts": [
+        "import Z2BM4.Source.IntrinsicUnpackGeometry\nimport Z2BM4.Source.IntrinsicRepresentatives\nimport Z2BM4.Source.IntrinsicCallReserve\n\nnamespace BM4Passive\n",
+        [
+          "IntrinsicExpose",
+          4,
+          5
+        ],
+        [
+          "IntrinsicCopyNames",
+          169,
+          171
+        ],
+        "/-- Virtual rank zero requires chronological precedence. All positive\n    ranks are actual BM4 ancestry at the immediately preceding row. -/\ndef link (a : BMSArray) (r i j : Nat) : Bool :=\n  match r with\n  | 0 => decide (i < j)\n  | k+1 => isAncestor a k i j\n\n",
+        [
+          "IntrinsicExpose",
+          10,
+          16
+        ],
+        "  incoming : ∀ {k i}, k < r → link w.matrix.val.raw k i w.active = true →\n    link world.matrix.val.raw k i world.active = true\n  captured : ∀ {k i}, link w.matrix.val.raw k i b = true →\n    link world.matrix.val.raw k i world.active = true\n\n",
+        [
+          "IntrinsicUnpackGeometry",
+          10,
+          19
+        ],
+        "  mapEdge : ∀ {k i j}, j < w.active → link w.matrix.val.raw k i j = true →\n    link world.matrix.val.raw k (map i) (map j) = true\n  incoming : ∀ {k i}, k < row → link w.matrix.val.raw k i w.active = true →\n    link world.matrix.val.raw k i world.active = true\n",
+        [
+          "IntrinsicUnpackGeometry",
+          23,
+          31
+        ],
+        [
+          "IntrinsicCallReserve",
+          12,
+          18
+        ],
+        "  chain : ∀ i j, i < j → ∀ k < r, link world.matrix.val.raw k (mark i) (mark j) = true\n",
+        [
+          "IntrinsicCallReserve",
+          19,
+          22
+        ],
+        "  incoming : ∀ j {k i}, k < r → link w.matrix.val.raw k i w.active = true →\n    link world.matrix.val.raw k i (mark j) = true\n  captured : ∀ j {k i}, link w.matrix.val.raw k i b = true →\n    link world.matrix.val.raw k i (mark j) = true\n\nend BM4Passive\n"
+      ]
+    },
+    "PassPhysicalReserve.lean": {
+      "sha256": "3d123a082b8735426681432ae80aec01d416c6d29d0cdfe9735066af71ee1572",
+      "parts": [
+        [
+          "IntrinsicCallReserve",
+          0,
+          2
+        ],
+        "namespace BM4PassivePhysicalReserve\n\n",
+        [
+          "IntrinsicCallReserve",
+          4,
+          19
+        ],
+        "  increasing : ∀ i j, i < j → mark i < mark j\n",
+        [
+          "IntrinsicCallReserve",
+          19,
+          31
+        ],
+        "  refine ⟨padded p grade count,(paddedBounds p grade count).1,mark,rfl,?_,?_,?_,(paddedBounds p grade count).2.2,\n",
+        [
+          "IntrinsicCallReserve",
+          32,
+          40
+        ],
+        "  · intro i j lt\n    change c.copy.copyPosition (i.val+1) 0 < c.copy.copyPosition (j.val+1) 0\n    simp only [ExpansionContext.copyPosition,ExpansionContext.copyStart,Nat.add_zero]\n    exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right (Nat.succ_lt_succ lt) c.copy.blockLength_pos) _\n",
+        [
+          "IntrinsicCallReserve",
+          40,
+          52
+        ],
+        "    refine ⟨⟨tail.world,tail.down.trans peel.down,tail.mark,tail.last,?_,tail.chain,tail.increasing,tail.room,?_,?_,?_,?_⟩⟩\n",
+        [
+          "IntrinsicCallReserve",
+          53,
+          67
+        ],
+        "end BM4PassivePhysicalReserve\n"
+      ]
+    },
+    "PassSite.lean": {
+      "sha256": "566081d18db510b1180b210274d364dadf75b0b184cf0750e4c7d4640556fa7d",
+      "parts": [
+        "import PassGeometry\n",
+        [
+          "IntrinsicAllocation",
+          0,
+          3
+        ],
+        "namespace BM4PassiveAllocation\n\n",
+        [
+          "IntrinsicAllocation",
+          5,
+          15
+        ],
+        "  reserved : BM4Passive.link w.matrix.val.raw row binder w.active = true\n",
+        [
+          "IntrinsicAllocation",
+          16,
+          64
+        ],
+        "    BM4Passive.link (s.install fresh).matrix.val.raw r origin marker = BM4Passive.link w.matrix.val.raw r origin marker :=\nby\n  cases r with\n  | zero => rfl\n  | succ r => exact isAncestor_congr_below (fun _ le => s.installParents fresh (Nat.le_trans le inside) r)\n\nend BM4PassiveAllocation\n"
+      ]
+    },
+    "PassSupport.lean": {
+      "sha256": "779df30a6adba07f8914660ba556c52b4406e8ac27d38776d35dbd1011c87f38",
+      "parts": [
+        "import PassFuse.Source.IntrinsicSourceRanking\nimport Z2BM4.Source.ArithmeticRoot\nimport Z2BM4.Converse.MatrixWellOrder\nimport Mathlib.SetTheory.Ordinal.Basic\n\nnamespace BM4UpperIntrinsicSevenCompiler\nabbrev Cmd (I : YesMetaZFC.Logic.FirstOrder.Structure Item1SchemaChallenge.sig) (V : Nat)\n    (Γ : List (BM4UpperIntrinsicDescriptor.Tag I)) (d : Nat) :=\n  {c : BM4UpperIntrinsicDescriptor.Code I V Γ d // BM4UpperIntrinsicSourceTree.Sourced c}\nend BM4UpperIntrinsicSevenCompiler\nnamespace BM4Numeric\n",
+        [
+          "IntrinsicBatchSource",
+          5,
+          7
+        ],
+        "class Palette where\n  pairCode : Nat → Nat → Nat\n  applyIndex : Nat → Nat → Nat\n\nabbrev model [ops : Palette] : Structure sig where\n  Carrier := fullModel.Carrier\n  nonempty := fullModel.nonempty\n  funcInterp\n    | .zero, .nil => 0\n    | .succ, .cons n .nil => n+1\n    | .add, .cons n (.cons k .nil) => ops.pairCode n k\n    | .mul, .cons n (.cons k .nil) => ops.applyIndex n k\n  relInterp := fullModel.relInterp\n\ndef supply [Palette] : BM4UpperIntrinsicDescriptorHeap.NameSource model where\n",
+        [
+          "IntrinsicDescriptorHeap",
+          25,
+          29
+        ],
+        "end BM4Numeric\n\nnamespace BM4NumericInduction\n\nvariable [BM4Numeric.Palette]\n\n\n",
+        [
+          "IntrinsicSevenInduction",
+          5,
+          15
+        ],
+        "abbrev T := BM4UpperIntrinsicQuantified.Tag BM4Numeric.model\n\nabbrev Tag := BM4UpperIntrinsicDescriptor.Tag BM4Numeric.model\n\n",
+        [
+          "IntrinsicSevenInduction",
+          19,
+          22
+        ],
+        "  {c : Code BM4Numeric.model V Γ d // Sourced c}\n\nabbrev Token (X : BM4Numeric.model.Carrier S) (i : Nat) : T := mem i X\n\nabbrev Arrow (X : BM4Numeric.model.Carrier S) (i : Nat) := proc (Token X i) (Token X (i+1))\n\nabbrev Steps (X : BM4Numeric.model.Carrier S) : T := univ N 2 (fun i => (Arrow X i).2)\n\nabbrev AllTokens (X : BM4Numeric.model.Carrier S) : T := univ N 0 (fun n => (Token X n).2)\n\nabbrev Premise (X : BM4Numeric.model.Carrier S) := pair (Token X 0) (Steps X)\n\nabbrev Result (X : BM4Numeric.model.Carrier S) := proc (Premise X) (AllTokens X)\n\n",
+        [
+          "IntrinsicSevenInduction",
+          36,
+          56
+        ],
+        "def forward {V} (wide : 4 ≤ V) (X : BM4Numeric.model.Carrier S) (i : Nat) :\n",
+        [
+          "IntrinsicSevenInduction",
+          57,
+          69
+        ],
+        "  spec : Fin n → BM4UpperIntrinsicDescriptor.Init BM4Numeric.model\n  layout : BM4UpperIntrinsicDescriptor.Layout BM4Numeric.model V 1 n spec Γ target\n",
+        [
+          "IntrinsicSevenInduction",
+          71,
+          76
+        ],
+        "def plan {V} (wide : 4 ≤ V) (X : BM4Numeric.model.Carrier S) (n : Nat) {Γ : List Tag}\n",
+        [
+          "IntrinsicSevenInduction",
+          77,
+          84
+        ],
+        "    let spec : Fin (i+1) → BM4UpperIntrinsicDescriptor.Init BM4Numeric.model :=\n",
+        [
+          "IntrinsicSevenInduction",
+          85,
+          87
+        ],
+        "    ⟨tail.target,spec,.cons (by change 1 < V; omega) (by change True; trivial) (by change 1 ≤ 1; decide)\n",
+        [
+          "IntrinsicSevenInduction",
+          88,
+          100
+        ],
+        "\nabbrev CompactSteps (X : BM4Numeric.model.Carrier S) : T :=\n  BM4UpperIntrinsicQuantified.clash (q := N) (r := 0) (s := 1) (fun i => (Token X i).2)\n    (fun i => (kont (Token X (i+1))).2)\n\ndef compactForward {V} (wide : 2 ≤ V) (X : BM4Numeric.model.Carrier S) (i : Nat) :\n    Out V [B (Token X i), B (CompactSteps X), B (kont (Token X (i+1)))] 1 :=\n  call (t := B (CompactSteps X)) wide ⟨1,rfl⟩ i (.cons .newest (.cons ⟨2,rfl⟩ .nil))\n\ndef compactPlan {V} (wide : 2 ≤ V) (X : BM4Numeric.model.Carrier S) (n : Nat) {Γ : List Tag}\n    (base : Var Γ (B (Token X 0))) (step : Var Γ (B (CompactSteps X)))\n",
+        [
+          "IntrinsicSevenInduction",
+          78,
+          83
+        ],
+        "    let tail := compactPlan wide X i base.weaken step.weaken (Var.newest (A := t))\n    let spec : Fin (i+1) → BM4UpperIntrinsicDescriptor.Init BM4Numeric.model :=\n      Fin.cases ⟨t, B (CompactSteps X) :: B (kont (Token X (i+1))) :: List.nil, 1⟩ tail.spec\n    let refs := Vars.cons step (.cons k .nil)\n    ⟨tail.target,spec,.cons (by change 1 < V; omega) (by change True; trivial) (by change 1 ≤ 1; decide)\n",
+        [
+          "IntrinsicSevenInduction",
+          88,
+          91
+        ],
+        "      · intro p; exact compactForward wide X i\n",
+        [
+          "IntrinsicSevenInduction",
+          92,
+          94
+        ],
+        "\nend BM4NumericInduction\nnamespace BM4FixedCap\n\n",
+        [
+          "IntrinsicBatchSource",
+          5,
+          6
+        ],
+        "open Item1IntrinsicCode (Var Vars)\nopen BM4UpperIntrinsicQuantified (Ty kont proc univ bot)\nopen BM4UpperIntrinsicDescriptor (Tag)\nopen BM4UpperIntrinsicSevenCompiler (Cmd)\n\nvariable {I : Structure.{0,0,0,0} sig} {V : Nat}\nabbrev T (I : Structure sig) := BM4UpperIntrinsicQuantified.Tag I\nabbrev B (a : T I) : Tag I := .base a\nabbrev K (a : T I) := B (kont a)\n\n/-- The grade is uniform in the values of first-order eigenvariables. -/\nabbrev Seq (I : Structure sig) (V : Nat) (C : List (Tag I)) (g : Nat) :=\n  ∀ {Γ : List (Tag I)} {d : Nat}, g ≤ d → Vars Γ C → Cmd I V Γ d\n\nprivate def keep {Γ Δ t d e} (fuel : e ≤ d) (cap : BM4UpperIntrinsicDescriptor.row t ≤ V)\n    (kind : BM4UpperIntrinsicDescriptor.Ordinary t) (refs : Vars Γ Δ)\n    (body : ∀ p, Cmd I V (BM4UpperIntrinsicDescriptor.args t p ++ Δ) e)\n    (after : Cmd I V (t::Γ) d) : Cmd I V Γ (d+1) :=\n  ⟨.alloc fuel cap kind refs (fun p => (body p).val) after.val,\n    fun p => (body p).property, after.property⟩\n\nprivate def invoke {Γ d t} (cap : BM4UpperIntrinsicDescriptor.row t ≤ V)\n    (f : Var Γ t) (p : BM4UpperIntrinsicDescriptor.Param t)\n    (xs : Vars Γ (BM4UpperIntrinsicDescriptor.args t p)) : Cmd I V Γ d :=\n  ⟨.call cap f p xs, trivial⟩\n\ndef structural {C D g} (select : Vars D C) (prem : Seq I V C g) : Seq I V D g :=\n  fun fuel env => prem fuel (env.bind select)\n\ndef identityRule {a : T I} {C} (cap : a.1+1 ≤ V) (left : Var C (B a))\n    (right : Var C (K a)) : Seq I V C 0 := fun _ refs =>\n  ⟨.call (t := K a) cap (refs.get right) () (.cons (refs.get left) .nil), trivial⟩\n\ndef bottomRule {C} (left : Var C (B (bot : T I))) : Seq I V C 0 := fun _ refs =>\n  ⟨.call (t := B bot) (Nat.zero_le _) (refs.get left) () .nil, trivial⟩\n\ndef impRight {a b : T I} {C g} (cap : (proc a b).1+1 ≤ V)\n    (prem : Seq I V (B a::K b::C) g) : Seq I V (K (proc a b)::C) (g+1) := by\n  intro Γ d fuel env\n",
+        [
+          "IntrinsicComprehensionLeaf",
+          48,
+          51
+        ],
+        "    cases env with | cons k refs =>\n      apply keep (t := B (proc a b)) (e := g) (by omega) (by change (proc a b).1 ≤ V; omega) trivial refs\n      · intro _; exact prem (Nat.le_refl _) (Vars.id _)\n      · exact ⟨.call (t := K (proc a b)) cap k.weaken () (.cons .newest .nil), trivial⟩\n\ndef impLeft {a b : T I} {C g h} (cap : (proc a b).1+1 ≤ V)\n    (left : Seq I V (K a::C) g) (right : Seq I V (B b::C) h) :\n    Seq I V (B (proc a b)::C) (max g (h+1)+1) := by\n  intro Γ d fuel env\n",
+        [
+          "IntrinsicComprehensionLeaf",
+          48,
+          51
+        ],
+        "    cases env with | cons f refs =>\n      have ca : a.1+1 ≤ V := by simp only [BM4UpperIntrinsicQuantified.arrowRow] at cap; omega\n      have cb : b.1+1 ≤ V := by simp only [BM4UpperIntrinsicQuantified.arrowRow] at cap; omega\n      apply keep (t := K a) (e := h+1) (by omega) ca trivial (.cons f refs)\n      · intro _\n        apply keep (t := K b) (e := h) (Nat.le_refl _) cb trivial (Vars.id C).weaken.weaken\n        · intro _; exact right (Nat.le_refl _) (Vars.id _)\n        · exact invoke (t := B (proc a b)) (Nat.le_of_succ_le cap)\n            ⟨2,rfl⟩ () (.cons ⟨1,rfl⟩ (.cons .newest .nil))\n      · exact left (by omega) (.cons .newest refs.weaken)\n\ndef allRight {s r} {a : I.Carrier s → Ty I r} {C g} (cap : r+3 ≤ V)\n    (prem : ∀ x, Seq I V (K ⟨r,a x⟩::C) g) : Seq I V (K (univ s r a)::C) (g+1) := by\n  intro Γ d fuel env\n",
+        [
+          "IntrinsicComprehensionLeaf",
+          48,
+          51
+        ],
+        "    cases env with | cons k refs =>\n      apply keep (t := B (univ s r a)) (e := g) (by omega) (by change r+2 ≤ V; omega) trivial refs\n      · intro x; exact prem x (Nat.le_refl _) (Vars.id _)\n      · exact ⟨.call (t := K (univ s r a)) cap k.weaken () (.cons .newest .nil), trivial⟩\n\ndef allLeft {s r} {a : I.Carrier s → Ty I r} {C g} (cap : r+3 ≤ V) (x : I.Carrier s)\n    (prem : Seq I V (B ⟨r,a x⟩::C) g) : Seq I V (B (univ s r a)::C) (g+1) := by\n  intro Γ d fuel env\n",
+        [
+          "IntrinsicComprehensionLeaf",
+          48,
+          51
+        ],
+        "    cases env with | cons f refs =>\n      apply keep (t := K ⟨r,a x⟩) (e := g) (by omega) (by change r+1 ≤ V; omega) trivial refs\n      · intro _; exact prem (Nat.le_refl _) (Vars.id _)\n      · exact invoke (t := B (univ s r a)) (Nat.le_of_succ_le cap) f.weaken x (.cons .newest .nil)\n\n/-- Equality elimination at the number sort. The proof for true equality\n    uses the same instantiated types. A false equality discharges the sequent. -/\nnoncomputable def equalLeft {n m : I.Carrier BM4UpperIntrinsicQuantified.N} {C g}\n    (prem : n = m → Seq I V C g) : Seq I V (B (BM4UpperIntrinsicQuantified.eqv n m)::C) g := by\n  intro Γ d fuel env\n  cases env with | cons e refs =>\n    by_cases h : n = m\n    · exact prem h fuel refs\n    · exact ⟨.call (t := B (BM4UpperIntrinsicQuantified.eqv n m)) (Nat.zero_le _) e ⟨h⟩ .nil, trivial⟩\n\nabbrev ValueProof (I : Structure sig) (V : Nat) (a : T I) (g : Nat) :=\n  ∀ {Γ : List (Tag I)} {d : Nat}, g ≤ d → Var Γ (K a) → Cmd I V Γ d\n\n/-- Supply a closed axiom. The number of other axioms in C is unrestricted. -/\ndef supply {a : T I} {C g h} (cap : a.1+1 ≤ V) (value : ValueProof I V a g)\n    (prem : Seq I V (B a::C) h) : Seq I V C (max g h + 1) := by\n  intro Γ d fuel refs\n",
+        [
+          "IntrinsicComprehensionLeaf",
+          48,
+          51
+        ],
+        "    apply keep (t := K a) (e := h) (by omega) cap trivial refs\n    · intro _; exact prem (Nat.le_refl _) (Vars.id _)\n    · exact value (by omega) .newest\n\ndef forallValue {s r} {a : I.Carrier s → Ty I r} {g} (cap : r+3 ≤ V)\n    (prem : ∀ x, ValueProof I V ⟨r,a x⟩ g) : ValueProof I V (univ s r a) (g+1) := by\n  intro Γ d fuel k\n  apply allRight (a := a) (C := []) cap (g := g) _ fuel (.cons k .nil)\n  intro x Δ e room refs\n  exact prem x room (refs.get .newest)\n\n\nend BM4FixedCap\n"
+      ]
+    }
+  }
+}

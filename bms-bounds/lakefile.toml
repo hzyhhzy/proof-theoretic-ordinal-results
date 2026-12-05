@@ -1,0 +1,22 @@
+name = "bms_row_bounds"
+version = "0.1.0"
+defaultTargets = ["Bounds"]
+
+[[require]]
+name = "z2_eq_bm4"
+git = "https://github.com/apgoucher/z2_eq_bm4.git"
+rev = "fd800eccc0d345f9d23dddbe86781d92c0de86b0"
+
+[[lean_lib]]
+name = "UpperBounds"
+srcDir = "Upper"
+roots = ["UpperBound", "SharedRanking", "SharedAllocation", "SharedRecords", "SharedRowAudit",
+  "GateAudit", "PassCertificate", "PassGuarded", "PassSupport", "PassGeometry", "PassGeometryTypes",
+  "PassPhysicalReserve", "PassSite", "RowFuse", "PassFuse"]
+globs = ["UpperBound", "SharedRanking", "SharedAllocation", "SharedRecords", "SharedRowAudit",
+  "GateAudit", "PassCertificate", "PassGuarded", "PassSupport", "PassGeometry", "PassGeometryTypes",
+  "PassPhysicalReserve", "PassSite", "RowFuse.+", "PassFuse.+"]
+
+[[lean_lib]]
+name = "Bounds"
+roots = ["Fragment", "Lower", "Copying", "ArithmeticMatrix", "Bounds"]

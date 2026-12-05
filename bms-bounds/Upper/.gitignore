@@ -1,0 +1,7 @@
+# Prepared locally from a pinned upstream checkout by prepare.py.
+/PassFuse/
+/RowFuse/
+/PassGeometryTypes.lean
+/PassPhysicalReserve.lean
+/PassSite.lean
+/PassSupport.lean
