@@ -1,13 +1,13 @@
 # Finite-row bounds for the proof-theoretic ordinals of analytical comprehension
 
-Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, with set parameters. Following the Lean definition, $p_n$ is the supremum of the order types of recursive linear orders on $\mathbb N$ given by arithmetic comparison formulas for which $T_n$ has a derivation of the minimum principle. Recursiveness refers to the relation on the standard natural numbers. Write $\beta_H$ for the order type of the generated BM4 matrices with at most $H$ rows. The bounds studied here are
+Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, with set parameters. Following the Lean definition, $p_n$ is the supremum of the order types of recursive linear orders on $\mathbb N$ given by arithmetic comparison formulas for which $T_n$ has a derivation of the minimum principle. Recursiveness refers to the relation on the standard natural numbers. Write $\beta_H$ for the order type of the generated BM4 matrices with at most $H$ rows. We prove
 
 $$
                   \beta_{n-1}\ \leq\ p_n\ \leq\ \beta_{n+1}
                   \qquad (n\geq 2).
 $$
 
-The first open equality here is $p_2=\beta_3$. Lean proves the indexed upper bound for every $n\ge1$ and both inequalities for $n=2$. Sections 1–2 give the paper argument for the lower bound and identify the fragment-level chart construction still needed in Lean. Sections 3–4 give the machine-checked upper bound. [Lower-bound criterion](FragmentLower.lean) · [Ordinal theorems](Bounds.lean)
+The first open equality here is $p_2=\beta_3$. Lean proves the indexed upper bound for every $n\ge1$ and both inequalities for $n=2$. Sections 1–2 give the paper argument for the lower bound and identify the fragment-level chart construction still needed in Lean. Sections 3–4 give the machine-checked upper bound. [Formalized upper bound](FiniteRowUpper.lean) · [Lower-bound criterion](FragmentLower.lean)
 
 ## Objects and sources
 
@@ -69,7 +69,7 @@ One can also obtain this ordinal inequality using the primitive recursive tree o
 
 ## The upper bound
 
-Fix $n\ge2$ and put $V=n+1$. For a recursive order $R$ provably well-ordered in $T_n$, the construction has two parts. The first produces a finite program with width $V$, where width bounds the ranks of the formulas and saved definitions it can handle. The second orders the execution states of that program by BM4 matrices.
+Fix $n\ge1$ and put $V=n+1$. For a recursive order $R$ provably well-ordered in $T_n$, the construction has two parts. The first produces a finite program with width $V$, where width bounds the ranks of the formulas and saved definitions it can handle. The second orders the execution states of that program by BM4 matrices.
 
 ### 3. A finite program at width $n+1$
 
@@ -135,7 +135,7 @@ Taking the supremum over provable $R$ gives $p_n\le\beta_{n+1}$. The grade may v
 
 ## Verification scope
 
-**Unconditional ordinal statements.** `Hierarchy.iSup_pto_eq_bms` gives $\sup_n p_n=\operatorname{otp}(\mathrm{BM4})$, and Goucher identifies the latter with $|Z_2|$. For each fixed $h$, `Hierarchy.exists_fragment_for_height` supplies one $N$ with $\beta_h<p_N$ and with proofs of every standard diagonal cut at that height. In the other direction, each fragment presentation lies below a finite row limit depending on the presentation. [Finite support and hierarchy](Hierarchy.lean) · [Individual row bounds](Bounds.lean)
+**Unconditional ordinal statements.** `Hierarchy.iSup_pto_eq_bms` gives $\sup_n p_n=\operatorname{otp}(\mathrm{BM4})$, and Goucher identifies the latter with $|Z_2|$. For each fixed $h$, `Hierarchy.exists_fragment_for_height` supplies one $N$ with $\beta_h<p_N$ and with proofs of every standard diagonal cut at that height. In the other direction, each fragment presentation lies below a finite row limit depending on the presentation. [Finite support and hierarchy](Hierarchy.lean) · [Individual row bounds](FiniteRowUpper.lean)
 
 **The one-row lower bound.** During a right-to-left scan of the depth word, visiting a node at depth $d$ gathers its pending descendants into an ordinal $a$ and places $\omega^a$ before its siblings at depth $d$. Deleting the last node decreases the rank. In a block copy the replacement term is at most a finite multiple of $\omega^a$, strictly below $\omega^{a+1}$. The common prefix preserves this comparison. For each finite diagonal all depths along its descent are bounded and the resulting rank is below $\varepsilon_0$. For the other inequality, $T_1$ proves well-ordering of the recursive comparison of finite-support coefficient vectors over any of its provable well-orders. The highest differing coefficient controls the comparison. Cantor normal form embeds $\omega^\alpha$ into the resulting order when the base has type $\alpha$. Iterating gives $\beta_1\le\varepsilon_0\le p_1\le p_2$. [One-row rank](OneRowRank.lean) · [Object-level minimum principle](OrdinalPowerLower.lean) · [Cantor normal form and iteration](OrdinalPowerType.lean)
 
@@ -143,4 +143,4 @@ Taking the supremum over provable $R$ gives $p_n\le\beta_{n+1}$. The grade may v
 
 **Width-two extraction.** `FiniteExtraction.certify_aca` gives a width-two certificate for every $\mathsf{ACA}_0$ presentation. The same width suffices in a higher fragment if all comprehension instances used by the given proof are arithmetical. [Finite extraction](FiniteExtraction.lean) · [Induction](InductionSearch.lean) · [Root assumptions](RootSearch.lean)
 
-**Upper bound at the prescribed level.** `BMSBounds.pto_le_next_row` proves $p_n\le\beta_{n+1}$ from $1\le n$. Its specialization `pi12_le_three_rows` has no hypotheses. The uniform extraction supplies a program for each individual order, and `upper_of_extraction` takes the supremum using the fixed physical row bound. Together with the whole-hierarchy theorem this gives $p_n<|Z_2|=\sup_j p_j$ for each finite $n$. [Register truth](GateWireSemantics.lean) · [Terminal rule](GateTerminal.lean) · [General extraction](NodeAssembly.lean) · [Ranking](Upper/SharedRanking.lean) · [Ordinal theorems](Bounds.lean)
+**Upper bound at the prescribed level.** `BMSBounds.pto_le_next_row` proves $p_n\le\beta_{n+1}$ from $1\le n$. Its specialization `pi12_le_three_rows` has no hypotheses. The uniform extraction supplies a program for each individual order, and `upper_of_extraction` takes the supremum using the fixed physical row bound. Together with the whole-hierarchy theorem this gives $p_n<|Z_2|=\sup_j p_j$ for each finite $n$. [Register truth](GateWireSemantics.lean) · [Terminal rule](GateTerminal.lean) · [General extraction](NodeAssembly.lean) · [Ranking](Upper/SharedRanking.lean) · [Formalized upper bound](FiniteRowUpper.lean)

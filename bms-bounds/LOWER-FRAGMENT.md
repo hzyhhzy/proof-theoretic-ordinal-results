@@ -18,7 +18,7 @@ On the Buchholz term side, `Wset.BuchholzTerm.minimum` permits a fundamental-seq
 
 ## The exact input for the indexed bound
 
-Let $D_h(t)=A_{h+1}[t]$ and let $\rho$ denote strict initial-segment rank. The theorem `BMSBounds.rowLimit_eq_iSup_diagonal` identifies $\beta_h=\sup_t(\rho(D_h(t))+1)$. For each standard $h,t$, `BMSBounds.finiteChartSentence h t` asks for a coded field, an order on it, and a diagram-ranking relation. Every inhabited represented subset of the field must have a least element. The rank relation needs initial labels for every forward diagram of width $t+1$ at height $h$. Every accepted certificate step out of a ranked diagram must have a strictly smaller rank available at its target. This last condition ranges over the model's own certificate codes and widths. Only initialization has fixed width. [Lower.lean](Lower.lean) · [FragmentLower.lean](FragmentLower.lean)
+Let $D_h(t)=A_{h+1}[t]$ and let $\rho$ denote strict initial-segment rank. The theorem `BMSBounds.rowLimit_eq_iSup_diagonal` identifies $\beta_h=\sup_t(\rho(D_h(t))+1)$. For each standard $h,t$, `BMSBounds.finiteChartSentence h t` asks for a coded field, an order on it, and a diagram-ranking relation. Every inhabited represented subset of the field must have a least element. The rank relation needs initial labels for every forward diagram of width $t+1$ at height $h$. Every accepted certificate step out of a ranked diagram must have a strictly smaller rank available at its target. This last condition ranges over the model's own certificate codes and widths. Only initialization has fixed width. [Diagonal cofinality](RowLimit.lean) · [FragmentLower.lean](FragmentLower.lean)
 
 The following declarations are in `BMSBounds`. [FragmentLower.lean](FragmentLower.lean)
 
