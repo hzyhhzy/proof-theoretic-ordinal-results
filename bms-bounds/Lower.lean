@@ -133,7 +133,7 @@ open CertifiedPresentation (Binary at₂ at₂_read)
 open Item1IntrinsicArithmeticLeaves (Arithmetic)
 open Item1IntrinsicSevenChallenger (sentence)
 
-private def cutNumeral {B F : SortContext sig} : Nat → NT B F
+def cutNumeral {B F : SortContext sig} : Nat → NT B F
   | 0 => .app Func.zero .nil
   | i+1 => .app Func.succ (.cons (cutNumeral i) .nil)
 
@@ -160,7 +160,7 @@ theorem cutFormula_read (r : Binary) (c y x : Nat) :
     DiagramColumns.below_read,StandardCertificateTrace.below_iff]
   rfl
 
-private theorem arithmetic_subst {B F B' F' : SortContext sig}
+theorem arithmetic_subst {B F B' F' : SortContext sig}
     (a : Formula sig B F) (s : Substitution sig B F B' F') (ha : Arithmetic a) :
     Arithmetic (a.substitute s) := by
   cases s with
@@ -290,7 +290,7 @@ private def signatureCoding : SymbolCoding sig where
     by intro a b h; cases a <;> cases b <;> simp_all⟩
   relation := ⟨fun _ => 0,by intro a b _; cases a; cases b; rfl⟩
 
-private noncomputable def fragmentDerive {n : Nat} {s : Sentence sig}
+noncomputable def fragmentDerive {n : Nat} {s : Sentence sig}
     (entails : ∀ M : Structure.{0,0,0,0} sig, Theory.Models M (theory n) → s.TrueIn M) :
     HilbertDerivation (theory n) [] s :=
   Classical.choice (Completeness.strong_completeness (schedule signatureCoding) entails)
@@ -436,7 +436,7 @@ theorem rowLimit_zero : rowLimit 0 = Ordinal.omega0 := by
 theorem rowLimit_zero_le_pto (n : Nat) : rowLimit 0 ≤ pto n :=
   (rowLimit_zero).trans_le (omega_le_pto n)
 
-private theorem arithmeticWithParameters {B F} (a : Formula sig B F) (ar : Arithmetic a) :
+theorem arithmeticWithParameters {B F} (a : Formula sig B F) (ar : Arithmetic a) :
     ArithMatrix a := by
   induction a with
   | truth | falsum | equal => exact ar
@@ -445,7 +445,7 @@ private theorem arithmeticWithParameters {B F} (a : Formula sig B F) (ar : Arith
   | imp _ _ l r | iff _ _ l r | disj _ _ l r | conj _ _ l r => exact ⟨l ar.1,r ar.2⟩
   | forallE _ _ ih | existsE _ _ ih => exact ⟨ar.1,ih ar.2⟩
 
-private theorem cutNumeral_model {M : Structure.{0,0,0,0} sig} (η : Env M B F) (c : Nat) :
+theorem cutNumeral_model {M : Structure.{0,0,0,0} sig} (η : Env M B F) (c : Nat) :
     (cutNumeral c).eval η = FormalEndpoint.number M c := by
   induction c with | zero => rfl | succ i ih => exact congrArg (succ (M := M)) ih
 

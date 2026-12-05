@@ -11,12 +11,12 @@ rev = "fd800eccc0d345f9d23dddbe86781d92c0de86b0"
 name = "UpperBounds"
 srcDir = "Upper"
 roots = ["UpperBound", "SharedRanking", "SharedAllocation", "SharedRecords", "SharedRowAudit",
-  "GateAudit", "PassCertificate", "PassGuarded", "PassSupport", "PassGeometry", "PassGeometryTypes",
+  "GateAudit", "LiteralGates", "GateCompiler", "ProjectiveBlocks", "PrefixSchedule", "ColumnMatrix", "PackedPrefix", "HenkinGates", "HenkinColumns", "HenkinTranslation", "HenkinSource", "HenkinQuotient", "HenkinGateGraphs", "ProjectiveMarkers", "SupportedGates", "PassCertificate", "PassGuarded", "PassSupport", "PassGeometry", "PassGeometryTypes",
   "PassPhysicalReserve", "PassSite", "RowFuse", "PassFuse"]
 globs = ["UpperBound", "SharedRanking", "SharedAllocation", "SharedRecords", "SharedRowAudit",
-  "GateAudit", "PassCertificate", "PassGuarded", "PassSupport", "PassGeometry", "PassGeometryTypes",
+  "GateAudit", "LiteralGates", "GateCompiler", "ProjectiveBlocks", "PrefixSchedule", "ColumnMatrix", "PackedPrefix", "HenkinGates", "HenkinColumns", "HenkinTranslation", "HenkinSource", "HenkinQuotient", "HenkinGateGraphs", "ProjectiveMarkers", "SupportedGates", "PassCertificate", "PassGuarded", "PassSupport", "PassGeometry", "PassGeometryTypes",
   "PassPhysicalReserve", "PassSite", "RowFuse.+", "PassFuse.+"]
 
 [[lean_lib]]
 name = "Bounds"
-roots = ["Fragment", "Lower", "Copying", "ArithmeticMatrix", "Bounds"]
+roots = ["Fragment", "Lower", "Copying", "ArithmeticMatrix", "Hierarchy", "ProofSearch", "InductionSearch", "RootSearch", "FiniteExtraction", "NodeFamily", "DeclarationSearch", "GrowingSearch", "ArithmeticSearch", "GateSaturation", "ArithmeticRealization", "QuotientGates", "AnalyticGraphs", "BetaCodedUniverse", "CodedBisimulation", "CodedTreeQuotient", "TreeEquality", "BoundedTreeTruth", "HCInterpretation", "HCOrdinalHeight", "ProjectiveGraphs", "HCHeight", "DiagonalLastRow", "CodedUniverseRoot", "WellFoundedForest", "TransitiveCodedUniverse", "RealSubmodel", "IteratedAccessible", "PositiveRowCounterexample", "CodedModel", "ChartAbsoluteness", "BetaComprehension", "FragmentLower", "FragmentTrace", "FragmentRecursion", "FragmentTests", "FiniteLabels", "FragmentRuntime", "FragmentValuation", "FragmentPairing", "FragmentRows", "FragmentLifts", "FragmentRules", "FragmentBlocks", "FragmentSeeds", "FragmentTransfer", "PositiveState", "PositiveTransfer", "CodedLabelSequences", "FiniteLexPowers", "OrdinalDigits", "OrdinalPowerType", "OrdinalPowerLower", "OneRowRank", "OneRowWords", "GateBinderSearch", "GeneralStepSearch", "UniformExtraction", "GateWireData", "GateWireSemantics", "GateLeafEncoding", "GateTerminal", "NodeAssembly", "Bounds"]
