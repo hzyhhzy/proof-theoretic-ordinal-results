@@ -113,12 +113,24 @@ $$
 
 上确界是在理论外部取的，逐个初段的严格不等式不蕴含 $\beta_n<p_n$。对更高一层的片段，[行极限的严格增长性](RowLimit.lean) 给出 $\beta_n<\beta_{n+1}\le p_{n+1}$。
 
+## 从片段公理出发的另一条路线
+
+当 $n=d+2$ 时，[`finite_reflection_of_supply`](Ramified.lean) 把 `FixedReflection n` 归约到 [`Ramified.Supply`](Ramified/Criterion.lean)。这条路线要求对每个实数参数 $X$ 构造一族有序的名称。下面的引理均不假设反射。
+
+- [`Search.obtainPick`、`Search.Pick.unique` 和 `Search.pickPi`](Ramified/Uniformization.lean) 在每个 $T_n$ 模型中给出带辅助实数的单值 $\Pi^1_1$ 搜索关系。给定一个算术程序，只要有解就选出满足它的实数，无解时返回约定的空集。程序固定，参数可以变化。
+- 满足算术条件的一系列近似，其极限可能不满足原条件。因此还要[记录每个成功节点使用的数值见证](Ramified/Samples.lean)。[稳定性引理](Ramified/Stability.lean) 证明这些记录逐项稳定时，极限满足所需真值。对每个长度，先用[两个量词块的概括](Ramified/Optimal.lean)证明最优前缀存在，再[收集彼此相容的各位](Ramified/Stream.lean)。
+- 给定[具有指定可定义性和闭包性质的名称序列](Ramified/Catalogue.lean)，第 $n$ 层搜索可以选出第一个成功的名称。[`simultaneous`](Ramified/Collection.lean) 把低一层的唯一输出收集起来，从而能用一个实数给出先前各名称失败的见证。[证书](Ramified/Selection.lean)逐项核对这些见证。这一步若直接使用任意可数选择，就会改变所用体系。
+- [`saturated_family`](Ramified/Subdomain.lean) 构造对所需搜索封闭的编码族，允许参数非标准。[`Catalogue.progress`](Ramified/Criterion.lean) 从编码族的扩张性质推出所需的固定长度模型链。
+
+这条路线还需要构造满足 `Catalogue.Adequate` 的名称族，包括证明它的扩张性质。上面从 `BetaReflection` 出发的证明与这条路线相互独立。
+
 ## 复核
 
 先按[构建说明](README.zh-CN.md#复现上界核验)准备依赖，再运行
 
 ~~~sh
 lake --wfail build
+lake env leanchecker --fresh Ramified
 lake env leanchecker --fresh RelativeChains
 lake env leanchecker --fresh ColumnDescent
 lake env leanchecker --fresh Bounds

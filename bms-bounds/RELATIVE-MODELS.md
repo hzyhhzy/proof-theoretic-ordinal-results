@@ -113,12 +113,24 @@ $$
 
 This supremum is taken externally. The strict finite inequalities do not prove $\beta_n<p_n$. At the next fragment, [strict growth of the row limits](RowLimit.lean) gives $\beta_n<\beta_{n+1}\le p_{n+1}$.
 
+## Internal construction using names
+
+A second Lean proof approaches the model-existence step directly. For $n=d+2$, [`finite_reflection_of_supply`](Ramified.lean) derives `FixedReflection n` from [`Ramified.Supply`](Ramified/Criterion.lean). It asks for an ordered family of names relative to each real $X$. The following lemmas have no reflection assumption.
+
+- [`Search.obtainPick`, `Search.Pick.unique` and `Search.pickPi`](Ramified/Uniformization.lean) give a single-valued $\Pi^1_1$ search relation, with an auxiliary real, in every model of $T_n$. It finds a real satisfying a specified arithmetic program whenever one exists. A failed search has a canonical empty answer. In particular, this proves arithmetic selection for one program with varying parameters.
+- A limit of good finite approximations need not satisfy an arbitrary arithmetic predicate. The [observations](Ramified/Samples.lean) also record number witnesses at successful gates. [Stability](Ramified/Stability.lean) shows that a pointwise limit with those records has the requisite truth values. Existence of a least prefix of each length uses [two blocks of comprehension](Ramified/Optimal.lean), and [a second application](Ramified/Stream.lean) collects their compatible digits.
+- Given [an ordered list of names with the stated definability and closure](Ramified/Catalogue.lean), a search at level $n$ can select its first successful name. The proof of [`simultaneous`](Ramified/Collection.lean) collects the unique outputs of the preceding level, providing a single real of witnesses for the failures of earlier names. The [certificate](Ramified/Selection.lean) checks those witnesses. This is the step at which an unrestricted appeal to countable choice would change the theory.
+- [`saturated_family`](Ramified/Subdomain.lean) collects a coded family closed under the required searches, including those with nonstandard parameters. [`Catalogue.progress`](Ramified/Criterion.lean) turns an extension property of these coded families into the desired fixed-length chains.
+
+The remaining construction for this route is to supply a family satisfying `Catalogue.Adequate`, including the extension property. The proof from `BetaReflection` above remains independent of this route.
+
 ## Checking the scope
 
 After [preparing the pinned sources](README.md#reproduce-the-upper-bound-check), run
 
 ~~~sh
 lake --wfail build
+lake env leanchecker --fresh Ramified
 lake env leanchecker --fresh RelativeChains
 lake env leanchecker --fresh ColumnDescent
 lake env leanchecker --fresh Bounds
