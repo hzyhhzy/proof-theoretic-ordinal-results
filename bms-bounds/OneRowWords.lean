@@ -77,8 +77,13 @@ private theorem atBlock (a : ValidArray) (c : ExpansionContext a) (i : Nat) (hi 
     rw [c.length_badPart] at hi; unfold ExpansionContext.blockLength at hi; omega)] at eq
   exact congrArg entry (Option.some.inj eq)
 
-private theorem blockRewrite {a : ValidArray} (c : ExpansionContext a) (i : Nat) (single : HeightDescent.height_l a ≤ 1) :
-    Rewrite (word (a.expand i)) (word a) := by
+/-- All the children use the same block. The multiplicity varies through
+the positive natural numbers. -/
+theorem expansion_blocks {a : ValidArray} (c : ExpansionContext a)
+    (single : HeightDescent.height_l a ≤ 1) :
+    ∃ (pre : List Nat) (u : Nat) (mid : List Nat) (d : Nat),
+      u < d ∧ (∀ z ∈ mid, d ≤ z) ∧ word a = pre ++ (u::mid) ++ [d] ∧
+      ∀ i : Nat, word (a.expand i) = pre ++ (List.replicate (i+1) (u::mid)).flatten := by
   obtain ⟨_,v,_,found,_⟩ := parent_some_entry_lt c.parent_eq
   have row := row_lt_uniformHeight_of_entry?_eq_some (HeightDescent.uniform_l a) found
   have r0 : c.maximalRow = 0 := by omega
@@ -124,12 +129,21 @@ private theorem blockRewrite {a : ValidArray} (c : ExpansionContext a) (i : Nat)
     change a.raw.map entry = _
     conv_lhs => rw [raw_join a c]
     simp [pre,block,d]
-  have dst : word (a.expand i) = pre ++ (List.replicate (i+1) block).flatten := by
-    simp only [word,ValidArray.raw_expand,expand,trim,c.expandRaw_eq_blocks,r0,copyZero,constBlocks,
-      List.length_range,List.map_append,List.map_flatten,List.map_replicate]
-    rfl
-  rw [src,dst,cut]
-  exact .copy pre u (block.drop 1) d (i+1) ltu tail
+  refine ⟨pre,u,block.drop 1,d,ltu,tail,?_,?_⟩
+  · rw [src]
+    exact congrArg (fun w => pre ++ w ++ [d]) cut
+  · intro i
+    have dst : word (a.expand i) = pre ++ (List.replicate (i+1) block).flatten := by
+      simp only [word,ValidArray.raw_expand,expand,trim,c.expandRaw_eq_blocks,r0,copyZero,constBlocks,
+        List.length_range,List.map_append,List.map_flatten,List.map_replicate]
+      rfl
+    exact dst.trans (congrArg (fun w => pre ++ (List.replicate (i+1) w).flatten) cut)
+
+private theorem blockRewrite {a : ValidArray} (c : ExpansionContext a) (i : Nat) (single : HeightDescent.height_l a ≤ 1) :
+    Rewrite (word (a.expand i)) (word a) := by
+  obtain ⟨pre,u,mid,d,lt,high,src,dst⟩ := expansion_blocks c single
+  rw [src,dst]
+  exact .copy pre u mid d (i+1) lt high
 
 theorem step {a b : GeneratedArray} (s : GeneratedStep a b) (single : HeightDescent.height_l b.val ≤ 1) :
     Rewrite (word a.val) (word b.val) := by
@@ -158,6 +172,54 @@ theorem step {a b : GeneratedArray} (s : GeneratedStep a b) (single : HeightDesc
     change Rewrite ((b.val.raw.take k).map entry) (b.val.raw.map entry)
     rw [← src]
     exact .delete _ _
+
+/-- When a word starts at zero, deletion with no parent removes
+another zero. No assumption about consecutive differences is needed. -/
+theorem root_deletion {a : ValidArray} (first : (word a)[0]? = some 0)
+    (tag : maximalParentRow a.raw = none) :
+    word a = word (a.expand 0) ++ [0] := by
+  obtain ⟨k,len⟩ : ∃ k, a.raw.length = k+1 := by
+    cases h : a.raw.length with
+    | zero => simp [word,List.length_eq_zero_iff.mp h] at first
+    | succ k => exact ⟨_,rfl⟩
+  have hi : k < a.raw.length := by omega
+  have h0 : 0 < a.raw.length := by omega
+  have start : entry a.raw[0] = 0 := by
+    simpa only [word,List.getElem?_map,List.getElem?_eq_getElem h0,Option.map_some,
+      Option.some.injEq] using first
+  have last : entry a.raw[k] = 0 := by
+    by_contra ne
+    have lt : entry a.raw[0] < entry a.raw[k] := start.symm ▸ Nat.pos_of_ne_zero ne
+    have hk : 0 < k := by
+      by_contra! no
+      obtain rfl := Nat.eq_zero_of_le_zero no
+      exact ne start
+    have large : 0 < a.raw[k].length := by
+      have nz : a.raw[k] ≠ [] := fun e => ne (by rw [e]; rfl)
+      exact List.length_pos_of_ne_nil nz
+    have height : 0 < HeightDescent.height_l a := by
+      have := HeightDescent.uniform_l a _ (List.getElem_mem hi)
+      omega
+    have none' : parent 0 a.raw k = none := by
+      unfold maximalParentRow at tag
+      simp only [len,List.getElem?_eq_getElem hi,Option.map_some,Option.getD_some] at tag
+      have h := (greatestBelow?_eq_none_iff.mp tag) 0 large
+      cases e : parent 0 a.raw k with
+      | none => rfl
+      | some j => simp [e] at h
+    rw [parent_eq_greatestBelow?,if_pos hi] at none'
+    have bad := (greatestBelow?_eq_none_iff.mp none') 0 hk
+    simp [parentEligible_zero_eq_entryLess,entryLess,existsEntry a h0 height,
+      existsEntry a hi height,lt] at bad
+  have eq : a.raw.take k ++ [a.raw[k]] = a.raw := by
+    rw [←List.take_succ_eq_append_getElem,←len,List.take_length]
+  have src := congrArg (List.map entry) eq
+  simp only [List.map_append,List.map_cons,List.map_nil,last] at src
+  simpa only [word,ValidArray.raw_expand,expand,trim,expandRaw,len,tag] using src.symm
+
+theorem diagonal_word (t : Nat) : word (diagonal 1 t).val = List.range (t+1) := by
+  simp only [word,diagonal,SeedExpansion.expand_l,SeedExpansion.raw_l,trim,List.map_map]
+  exact List.map_id _
 
 #print axioms step
 end BMSBounds.OneRowWords

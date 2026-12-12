@@ -152,9 +152,10 @@ theorem delete_lt (h : Nat) (p : List Nat) {d : Nat} (dh : d < h) : rank h p < r
   obtain ⟨i,ih,zeros,lt,same⟩ := inc
   simpa [rank,scan,List.foldr_append] using total_lt ih (Nat.zero_le _) zeros lt same
 
-theorem copy_lt (h : Nat) (p mid : List Nat) {u d : Nat} (ud : u < d) (dh : d < h)
-    (above : ∀ j ∈ mid,d ≤ j) (m : Nat) :
-    rank h (p++(List.replicate m (u::mid)).flatten) < rank h (p++(u::mid)++[d]) := by
+private theorem copy_values (h : Nat) (mid : List Nat) {u d : Nat} (ud : u < d) (dh : d < h)
+    (above : ∀ j ∈ mid,d ≤ j) :
+    ∃ a : Ordinal.{0}, (∀ m : Nat, scan h (List.replicate m (u::mid)).flatten 0 =
+      unit u (omega0^a * m)) ∧ scan h ((u::mid)++[d]) 0 = unit u (omega0^(a+1)) := by
   let s := scan h mid 0
   have zero {i} (id : i < d) : s i = 0 := low_unchanged h (fun j hj => lt_of_lt_of_le id (above j hj)) 0
   have top := root h u (s := s) (fun j ju => zero (by omega))
@@ -164,7 +165,6 @@ theorem copy_lt (h : Nat) (p mid : List Nat) {u d : Nat} (ud : u < d) (dh : d < 
     intro j hj; rcases List.mem_cons.mp hj with rfl|mem
     · exact le_rfl
     · exact ud.le.trans (above j mem)
-  have sn := copies bounds _ one m
   have changed : scan h ((u::mid)++[d]) 0 = unit u (omega0^(a+1)) := by
     rw [scan_append]
     change node h u (scan h mid (node h d 0)) = _
@@ -177,6 +177,13 @@ theorem copy_lt (h : Nat) (p mid : List Nat) {u d : Nat} (ud : u < d) (dh : d < 
       subtotal_congr _ (fun j hj => by simp [v,park,show j ≠ d by omega]) h
     rw [cut dh ud (fun _ less => vz less),twin]
     simp only [v,park,if_true,a,cut dh ud (fun _ less => zero less),add_assoc]
+  exact ⟨a,copies bounds _ one,changed⟩
+
+theorem copy_lt (h : Nat) (p mid : List Nat) {u d : Nat} (ud : u < d) (dh : d < h)
+    (above : ∀ j ∈ mid,d ≤ j) (m : Nat) :
+    rank h (p++(List.replicate m (u::mid)).flatten) < rank h (p++(u::mid)++[d]) := by
+  obtain ⟨a,f,changed⟩ := copy_values h mid ud dh above
+  have sn := f m
   have delta : omega0^a * m < omega0^(a+1) := by
     rw [← Order.succ_eq_add_one,opow_succ]
     exact mul_lt_mul_of_pos_left (natCast_lt_omega0 m) (opow_pos a omega0_pos)
@@ -277,6 +284,123 @@ theorem one_row_le_epsilon : rowLimit 1 ≤ epsilon 0 := by
       · exact (ih rest).trans (Nat.le_max_right _ _)
   exact (matrix_le_rank (diagonal 1 t) (diagonal_height 1 t)
     (fun d hd => Nat.lt_succ_of_le (maxBound w d hd))).trans_lt (rank_lt_epsilon h w)
+
+/-! The preceding upper bound is attained. The same scan preserves
+suprema in its active position and gives exactly the rank at a copy. -/
+
+private def Spread (h : Nat) (s : Nat → Store) (t : Store) : Prop :=
+  ∃ d < h, (∀ i, i < d → t i = 0 ∧ ∀ m, s m i = 0) ∧
+    t d = ⨆ m, s m d ∧ ∀ i, d < i → ∀ m, t i = s m i
+
+private theorem subtotal_sup {h lo d : Nat} {s : Nat → Store} {t : Store}
+    (dh : d < h) (ld : lo ≤ d) (low : ∀ i, i < d → t i = 0 ∧ ∀ m, s m i = 0)
+    (focus : t d = ⨆ m, s m d) (same : ∀ i, d < i → ∀ m, t i = s m i) :
+    subtotal t lo h = ⨆ m, subtotal (s m) lo h := by
+  rw [cut dh ld (fun i hi => (low i hi).1),focus,add_iSup]
+  apply congrArg iSup
+  funext m
+  rw [cut dh ld (fun i hi => (low i hi).2 m)]
+  exact congrArg (· + s m d) (subtotal_congr _ (fun i hi => same i hi m) h)
+
+private theorem spread_node {h s t} (p : Spread h s t) (k : Nat) :
+    Spread h (fun m => node h k (s m)) (node h k t) := by
+  obtain ⟨d,dh,lo,focus,same⟩ := p
+  rcases lt_trichotomy k d with kd | rfl | dk
+  · refine ⟨k,by omega,fun i hi => by simpa [node,hi] using lo i (by omega),?_,?_⟩
+    · simp only [node,lt_irrefl,if_false,(lo k kd).1,(lo k kd).2,add_zero]
+      rw [subtotal_sup dh kd lo focus same]
+      exact (isNormal_opow one_lt_omega0).map_iSup Ordinal.bddAbove_of_small
+    · intro i hi m
+      simp [node,hi.not_gt,hi.ne']
+  · refine ⟨k,dh,fun i hi => by simpa [node,hi] using lo i hi,?_,?_⟩
+    · simp only [node,lt_irrefl,if_false,if_true,focus,add_iSup]
+      apply congrArg iSup
+      funext m
+      rw [subtotal_congr (k+1) (fun i hi => same i hi m) h]
+    · intro i hi m
+      simp [node,hi.not_gt,hi.ne']
+  · refine ⟨d,dh,fun i hi => by simpa [node,hi.trans dk] using lo i hi,by
+      simpa [node,dk] using focus,?_⟩
+    intro i hi m
+    simp only [node,subtotal_congr (k+1) (fun j hj => same j (by omega) m) h,same k dk m,
+      same i hi m]
+
+private theorem spread_scan (h : Nat) (p : List Nat) {s t} (st : Spread h s t) :
+    Spread h (fun m => scan h p (s m)) (scan h p t) := by
+  induction p with
+  | nil => exact st
+  | cons k _ ih => exact spread_node ih k
+
+private theorem power_sup (a : Ordinal.{0}) :
+    omega0^(a+1) = ⨆ m : Nat, omega0^a * (↑(m+1) : Ordinal.{0}) := by
+  have eq : omega0 = ⨆ m : Nat, (↑(m+1) : Ordinal.{0}) := by
+    apply le_antisymm _ (Ordinal.iSup_le fun i => (natCast_lt_omega0 (i+1)).le)
+    rw [←iSup_natCast]
+    exact Ordinal.iSup_le fun i =>
+      (Nat.cast_le.mpr (Nat.le_succ i)).trans (Ordinal.le_iSup (fun m : Nat =>
+        (↑(m+1) : Ordinal.{0})) i)
+  rw [←Order.succ_eq_add_one,opow_succ,←mul_iSup,←eq]
+
+theorem rank_copy (h : Nat) (p mid : List Nat) {u d : Nat} (ud : u < d) (dh : d < h)
+    (above : ∀ j ∈ mid,d ≤ j) :
+    rank h (p++(u::mid)++[d]) = ⨆ m : Nat, rank h (p++(List.replicate (m+1) (u::mid)).flatten) := by
+  obtain ⟨a,f,changed⟩ := copy_values h mid ud dh above
+  have sp : Spread h (fun m : Nat => unit u (omega0^a * (↑(m+1) : Ordinal.{0})))
+      (unit u (omega0^(a+1))) := by
+    refine ⟨u,ud.trans dh,?_,?_,?_⟩
+    · intro i hi
+      simp [unit,park,hi.ne]
+    · simpa only [unit,park,if_true,Pi.zero_apply,zero_add] using power_sup a
+    · intro i hi m
+      simp [unit,park,hi.ne']
+  obtain ⟨i,ih,lo,focus,same⟩ := spread_scan h p sp
+  have q := subtotal_sup ih (Nat.zero_le _) lo focus same
+  simp only [rank,List.append_assoc,scan_append,changed,f] at q ⊢
+  exact q
+
+theorem rank_last_zero {h : Nat} (pos : 0 < h) (p : List Nat) :
+    rank h (p ++ [0]) = rank h p + 1 := by
+  rw [rank,scan_append]
+  change subtotal (scan h p (node h 0 0)) 0 h = _
+  rw [singleton,unit,park_scan (fun _ _ => Nat.zero_le _)]
+  have top : subtotal (park (scan h p 0) 0 1) 1 h = subtotal (scan h p 0) 1 h :=
+    subtotal_congr _ (fun j hj => by simp [park,show j ≠ 0 by omega]) h
+  rw [cut pos le_rfl (fun _ l => (Nat.not_lt_zero _ l).elim),top,rank,
+    cut pos le_rfl (fun _ l => (Nat.not_lt_zero _ l).elim)]
+  simp [park,add_assoc]
+
+theorem rank_nil (h : Nat) : rank h [] = 0 :=
+  subtotal_zero _ _ (fun _ _ => rfl)
+
+private theorem total_unit {h d : Nat} (lt : d<h) (a : Ordinal.{0}) :
+    subtotal (unit d a) d h = a := by
+  have high : subtotal (unit d a) (d+1) h = 0 := by
+    rw [subtotal_congr (t:=0) _ (fun j hj => by simp [unit,park,show j ≠ d by omega]) h]
+    exact subtotal_zero _ _ (fun _ _ => rfl)
+  rw [cut lt le_rfl (fun i hi => by simp [unit,park,hi.ne]),high]
+  simp [unit,park]
+
+private theorem range_unit (d k h : Nat) (bound : d+k ≤ h) :
+    scan h (List.range' d k) 0 = unit d ((fun x : Ordinal.{0} => omega0^x)^[k] 0) := by
+  induction k generalizing d with
+  | zero => funext i; simp [scan,unit,park]
+  | succ k ih =>
+    rw [List.range'_succ,Function.iterate_succ_apply']
+    change node h d (scan h (List.range' (d+1) k) 0) = _
+    rw [root h d (by
+      intro j jd
+      exact low_unchanged h (fun i hi => by
+        obtain ⟨m,_,e⟩ := List.mem_range'.mp hi
+        simp only [Nat.one_mul] at e
+        omega) 0)]
+    cases k with
+    | zero => simp [scan,subtotal_zero (s:=0) (d+1) h (fun _ _ => rfl)]
+    | succ k => rw [ih _ (by omega),total_unit (by omega)]
+
+theorem rank_range (t : Nat) :
+    rank (t+1) (List.range (t+1)) =
+      (fun x : Ordinal.{0} => omega0^x)^[t+1] 0 := by
+  rw [rank,List.range_eq_range',range_unit _ _ _ (by omega),total_unit (by omega)]
 
 #print axioms one_row_le_epsilon
 end

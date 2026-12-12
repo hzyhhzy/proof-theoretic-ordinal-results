@@ -58,11 +58,15 @@ theorem safeClosed {D : Ops M} {I : Num M → Num M} (peel : Peels D h I)
     exact safe _ mv _ az rfl w aw wy pw
   · exact safe _ mv z az rfl y ay yz py
 
-theorem minimum (hm : Theory.Models M (theory h)) (pos : 0 < h)
-    (refl : RelativeChains.Reflection M h)
-    (D : Ops M) [Readable D] (laws : Rules D h) (b : Chart h)
+/-- The pullback only needs induction from this particular spine.
+Arithmetic induction and the reflection argument both provide it. -/
+theorem minimum_of_spine (hm : Theory.Models M (theory h))
+    (D : Ops M) (b : Chart h)
     (peel : Peels D h (b.op M)) (start : Start D h t (b.op M))
-    (scope : InScope D h t (t+1)) : Segment.Minimum M (Segment.segment (h+1) t) := by
+    (induct : ∀ X : Real M, (∀ f, D.valid (zero M) f →
+        (∀ z, D.step (zero M) f z → bits X z) → bits X f) →
+      bits X (spine D (spelling h t M) 0 (t+1))) :
+    Segment.Minimum M (Segment.segment (h+1) t) := by
   rintro P ⟨x,px⟩
   by_contra fail
   have lower (y) (py : member y P) :
@@ -79,12 +83,19 @@ theorem minimum (hm : Theory.Models M (theory h)) (pos : 0 < h)
       (∀ z, D.step (zero M) f z → bits X z) → bits X f := by
     rw [eq]
     exact fun f _ => safeClosed peel down f
-  have atRoot := run hm pos laws refl (spelling h t M) (t+1) scope X closed
+  have atRoot := induct X closed
   rw [eq] at atRoot
   obtain ⟨az,code⟩ := start
   obtain ⟨y,py,r⟩ := lower x px
   obtain ⟨ay,_,yc,_⟩ := (Segment.read _ _ _ _).mp r
   exact atRoot _ az code y ay yc py
+
+theorem minimum (hm : Theory.Models M (theory h)) (pos : 0 < h)
+    (refl : RelativeChains.Reflection M h)
+    (D : Ops M) [Readable D] (laws : Rules D h) (b : Chart h)
+    (peel : Peels D h (b.op M)) (start : Start D h t (b.op M))
+    (scope : InScope D h t (t+1)) : Segment.Minimum M (Segment.segment (h+1) t) :=
+  minimum_of_spine hm D b peel start (run hm pos laws refl _ _ scope)
 
 theorem diagonal_lt (pos : 0 < h) (ref : FixedReflection h) (t : ℕ) :
     matrixRank (BMSBounds.diagonal (h+1) t) < pto h := by
