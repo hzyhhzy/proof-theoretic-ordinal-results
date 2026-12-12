@@ -60,6 +60,10 @@ From any witness to $H$ one obtains a witness $b$ to $H\land\neg D$. A lower $H$
 
 Consequently $\rho(D_n(t))<p_n$ for each standard $t$. Taking the external supremum of the successors gives $\beta_n\le p_n$. This also gives $\beta_n<p_{n+1}$ by [strict growth of the row limits](RowLimit.lean). The strict inequality at the same index does not follow.
 
+### Consequence for a specific BM4 initial segment
+
+For $n\ge1$ the minimum principle on the strict predecessors of $A_{n+2}$ is independent of $T_n$ in the [displayed arithmetic coding](SeedSegment.lean). On its valid codes the order is isomorphic to that segment and has type $\beta_{n+1}$. A derivation of this minimum principle would give a derivation for a [padded comparison](SeedPadding.lean) on $\mathbb N$ with a point above the entire segment. This would force $\beta_{n+1}<p_n$, contradicting the upper bound. The [formal proof of independence](SeedIndependence.lean) also rules out refutations and gives a derivation in $T_{n+2}$ for the version with the true arithmetic width guard. [Details](RELATIVE-MODELS.md#independence-at-a-seed)
+
 ### Earlier argument via constructible levels
 
 The following independent argument gives the weaker endpoint $\beta_{n-1}\le p_n$ for $n\ge2$. It is retained for comparison with the canonical chart criterion in [the fragment audit](LOWER-FRAGMENT.md).

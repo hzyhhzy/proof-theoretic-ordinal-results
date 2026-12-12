@@ -57,6 +57,27 @@ For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the fixed-length chai
 
 The [detailed proof](RELATIVE-MODELS.md) distinguishes this construction from a second sufficient condition using ordinary relative $\beta$-model chains. The theorem `finiteRowBounds` has only the displayed index and positivity hypothesis. [Other lower-bound approaches](LOWER-FRAGMENT.md)
 
+## A concrete independent sentence
+
+Put $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$ and $A_j=(0^j)(1^j)$. For $n\ge1$ the minimum principle on the strict predecessors of $A_{n+2}$ is [independent of $T_n$](SeedIndependence.lean) in the [specific arithmetic presentation](SeedSegment.lean) defined here. In particular, for $T_2$ take $A_4=(0000)(1111)$. The order on its valid predecessor codes has type exactly $\beta_3$.
+
+~~~lean
+import Bounds
+open BMSBounds
+
+#check Segment.seed_type
+#check Segment.a4_type
+#print Segment.Independent
+#check Segment.independent
+#check Segment.a4_independent
+#check Segment.a4_guarded_provable
+#print axioms Segment.a4_independent
+~~~
+
+The [padding lemma](SeedPadding.lean) converts a proof for that segment to a proof for a recursive order on all natural numbers with a point above the segment. A $T_2$ proof would therefore give $\beta_3<p_2$, contrary to the upper bound. Standard-model truth rules out a proof of the negation. This argument works even if $p_2=\beta_3$.
+
+A second formula includes the true arithmetic check that the root has the displayed width. It defines the same relation in the standard model. For this guarded formula Lean also constructs a $T_4$ proof. These results leave the $T_3$ case open. [Details of the two presentations](RELATIVE-MODELS.md#independence-at-a-seed)
+
 ## Reproduce the checks
 
 Run the following commands from this directory with Git, Python 3.9 or later, and Elan. The preparation script reads the pinned Goucher revision and verifies the generated sources against their recorded hashes. [Lean toolchain](lean-toolchain) · [Dependency revisions](lake-manifest.json) · [Preparation script](Upper/prepare.py)
@@ -66,6 +87,7 @@ lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List M
 python Upper/prepare.py .lake/packages/z2_eq_bm4
 lake --wfail build
 lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds
 ```
 

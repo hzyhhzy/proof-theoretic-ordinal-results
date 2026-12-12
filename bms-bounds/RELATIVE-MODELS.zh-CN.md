@@ -137,6 +137,22 @@ $$
 
 这里归纳的范围有两种。对于模型内部的位置和项码，用内部集合收集可能的反例。最后决定把模型链延长多少次时，在元理论中对标准自然数归纳。
 
+## 种子初段的独立性
+
+先固定序的编码。用 $S_{h,t}$ 表示 [`Segment.segment h t`](SeedSegment.lean)。只有当两个数都是 $D_h(t)$ 的严格前驱的规范码时才比较，比较关系取可达矩阵上的严格下降关系。在标准模型中，[`Segment.pairs` 和 `Segment.iso`](SeedSegment.lean) 排除了其他边，并给出有效码上的序和整个严格初段之间的序同构。句子 $\mathrm{Min}(S_{h,t})$ 表示每个非空数集都包含一个在该集合中没有更小元素的成员。孤立的无效码不会破坏此性质。
+
+取 $t=1$，有 $D_h(1)=A_h$。于是
+
+$$
+\operatorname{otp}(S_{n+2,1}\text{ 在有效码上的限制})=\rho(A_{n+2})=\beta_{n+1}.
+$$
+
+另一个版本 $G_{h,t}$ 在比较关系中加入算术合取项 `widthGuard h t`。它在标准模型中为真，所以 $G_{h,t}$ 与 $S_{h,t}$ 的边完全相同。在这个条件不成立的模型中，$G_{h,t}$ 为空关系。对于 $h\ge2$ 和每个外部固定的标准数 $t$，[`Segment.proof`](SeedIndependence.lean) 给出了 $\mathrm{Min}(G_{h,t})$ 在 $T_h$ 中的有限推导。由此两个版本的最小元原理在标准模型中都为真。
+
+为什么原片段中的一个证明会给出**严格**下界？[填充等价性](SeedPadding.lean)在 $T_n$ 的每个模型中都成立。先把初段中的无效码按自然数顺序放在最前面，再接上有效码构成的严格初段，最后把初段外的数按自然数顺序放在末尾。给定非空集合，取它遇到的第一段。在两个辅助段中，用算术理解和自然数最小元原理即可。在有效段中，应用 $S_{h,t}$ 的最小元原理。反过来，$S_{h,t}$ 的每条边都是填充关系的边。在标准模型中，填充后的序有一点位于整个严格初段之上，故它的序型严格大于 $\rho(D_h(t))$。对于 $G_{h,t}$，按第 5 节的方法在填充后的比较关系中保留宽度条件。
+
+取 $h=n+2$ 和 $t=1$。若 $T_n$ 能证明两个版本中的任一个，就有 $\beta_{n+1}<p_n$，与 $n\ge1$ 时的上界 $p_n\le\beta_{n+1}$ 矛盾。标准模型中的可靠性排除了两个否定命题的证明。这就得到 [`Segment.independent`](SeedIndependence.lean)。它为 $T_2$ 提供了一个具体例子，未主张例子最小，也没有判定序数是否取等或中间片段能否证明此命题。
+
 ## 复核
 
 先按[构建说明](README.zh-CN.md#复现核验)准备依赖，再运行
@@ -146,6 +162,7 @@ lake --wfail build
 lake env leanchecker --fresh Ramified
 lake env leanchecker --fresh RelativeChains
 lake env leanchecker --fresh ColumnDescent
+lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds
 lake env leanchecker --fresh OmegaDescent
 ~~~

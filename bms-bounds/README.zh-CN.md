@@ -57,6 +57,27 @@ example (n : Nat) : rowLimit n < pto (n+1) := rowLimit_lt_next_pto n
 
 [详细证明](RELATIVE-MODELS.zh-CN.md)也列出了另一条以相对 $\beta$ 模型链为充分条件的路线。主定理 `finiteRowBounds` 只有上述指标和正性条件。[其他下界方法](LOWER-FRAGMENT.md)
 
+## 一个具体的独立命题
+
+记 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，$A_j=(0^j)(1^j)$。在这里给出的[算术表示](SeedSegment.lean)下，对 $n\ge1$，$A_{n+2}$ 以下严格初段的最小元原理[独立于 $T_n$](SeedIndependence.lean)。特别地，对 $T_2$ 可以取 $A_4=(0000)(1111)$。其有效前驱码上的序型恰为 $\beta_3$。
+
+~~~lean
+import Bounds
+open BMSBounds
+
+#check Segment.seed_type
+#check Segment.a4_type
+#print Segment.Independent
+#check Segment.independent
+#check Segment.a4_independent
+#check Segment.a4_guarded_provable
+#print axioms Segment.a4_independent
+~~~
+
+[填充引理](SeedPadding.lean)把这一初段的证明转化为整个自然数域上某个递归序的证明，其中有一点位于该初段之上。若 $T_2$ 能证明原命题，就有 $\beta_3<p_2$，与上界矛盾。标准模型中的真性又排除了否定命题的证明。即使 $p_2=\beta_3$，独立性也成立。
+
+另一个公式在比较关系中加入了一个真算术条件，检查根的宽度。两个公式在标准模型中定义同一个关系。对于带宽度条件的版本，Lean 还构造了 $T_4$ 中的证明。这里没有判定 $T_3$ 的情形。[两种表示的详细说明](RELATIVE-MODELS.zh-CN.md#种子初段的独立性)
+
 ## 复现核验
 
 在本目录运行以下命令，需要 Git、Python 3.9 及以上版本和 Elan。准备脚本读取锁定版本的 Goucher 源码，并按记录的哈希核对生成的文件。[Lean 版本](lean-toolchain) · [依赖版本](lake-manifest.json) · [准备脚本](Upper/prepare.py)
@@ -66,6 +87,7 @@ lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List M
 python Upper/prepare.py .lake/packages/z2_eq_bm4
 lake --wfail build
 lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds
 ```
 

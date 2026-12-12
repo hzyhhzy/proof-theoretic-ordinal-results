@@ -137,6 +137,22 @@ Fix $n\ge2$ and a real $X$ of $M$. All sets of positions, comparisons and arrays
 
 There are two distinct uses of induction here. Proofs over internal order positions or term numbers use an internal set of possible counterexamples. The final choice of how many times to extend a chain is an induction in the metatheory over a standard integer.
 
+## Independence at a seed
+
+Fix the encoding of the order. Write $S_{h,t}$ for [`Segment.segment h t`](SeedSegment.lean). It compares two numbers only if both are canonical codes of generated matrices in the strict segment below $D_h(t)$. On those codes it uses generated strict descent. In the standard model [`Segment.pairs` and `Segment.iso`](SeedSegment.lean) exclude any other edges and identify the order on valid codes with that entire segment. The sentence $\mathrm{Min}(S_{h,t})$ says that every inhabited set of numbers has a member with no smaller member in that set. Isolated numbers cannot violate this principle.
+
+For $t=1$ we have $D_h(1)=A_h$. In particular
+
+$$
+\operatorname{otp}(S_{n+2,1}\text{ on valid codes})=\rho(A_{n+2})=\beta_{n+1}.
+$$
+
+The version $G_{h,t}$ includes the arithmetic conjunct `widthGuard h t` in the comparison itself. In the standard model the conjunct holds, so $G_{h,t}$ and $S_{h,t}$ have the same edges. The comparison $G_{h,t}$ is empty in any model in which the conjunct fails. [`Segment.proof`](SeedIndependence.lean) constructs a finite $T_h$ derivation of $\mathrm{Min}(G_{h,t})$ for $h\ge2$ and each standard $t$. Thus both minimum principles are true in the standard model.
+
+Why does a proof in $T_n$ give a **strict** lower bound? The [padding equivalence](SeedPadding.lean) holds in every model of $T_n$. First place the inactive numbers belonging to the cut in numerical order, then the active strict segment, then the complement of the cut in numerical order. To find a minimal member of a given set, take the first of these three pieces that it meets. Arithmetic comprehension and the numerical least-number principle handle the two auxiliary pieces. In the active piece apply the minimum principle for $S_{h,t}$. In the reverse direction, every edge of $S_{h,t}$ is an edge of the padded relation. The standard padded order has a point above the entire strict segment, so its type is strictly greater than $\rho(D_h(t))$. For $G_{h,t}$ the guard is kept on the padded comparison, exactly as in §5.
+
+Consequently a $T_n$ proof of either sentence with $h=n+2$ and $t=1$ would imply $\beta_{n+1}<p_n$, contradicting $p_n\le\beta_{n+1}$ for $n\ge1$. Soundness in the standard model excludes a proof of either negation. This proves [`Segment.independent`](SeedIndependence.lean). It gives an explicit example for $T_2$, without a minimality claim. It does not decide equality of the ordinals or provability in the intervening fragment.
+
 ## Checking the scope
 
 After [preparing the pinned sources](README.md#reproduce-the-checks), run
@@ -146,6 +162,7 @@ lake --wfail build
 lake env leanchecker --fresh Ramified
 lake env leanchecker --fresh RelativeChains
 lake env leanchecker --fresh ColumnDescent
+lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds
 lake env leanchecker --fresh OmegaDescent
 ~~~
