@@ -3,11 +3,11 @@
 Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, with set parameters. Following the Lean definition, $p_n$ is the supremum of the order types of recursive linear orders on $\mathbb N$ given by arithmetic comparison formulas for which $T_n$ has a derivation of the minimum principle. Recursiveness refers to the relation on the standard natural numbers. Write $\beta_H$ for the order type of the generated BM4 matrices with at most $H$ rows. We prove
 
 $$
-                  \beta_{n-1}\ \leq\ p_n\ \leq\ \beta_{n+1}
-                  \qquad (n\geq 2).
+                  \beta_n\ \leq\ p_n\ \leq\ \beta_{n+1}
+                  \qquad (n\geq 1).
 $$
 
-The first open equality here is $p_2=\beta_3$. Lean proves the indexed upper bound for every $n\ge1$ and both inequalities for $n=2$. Sections 1–2 give the paper argument for the lower bound and identify the fragment-level chart construction still needed in Lean. Sections 3–4 give the machine-checked upper bound. [Formalized upper bound](FiniteRowUpper.lean) · [Lower-bound criterion](FragmentLower.lean)
+The first open equality here is $p_2=\beta_3$. Lean proves the indexed upper bound and the one-row lower bound unconditionally. The same-height lower bound follows in Lean from finite relative reflection. Section 1 describes the model-theoretic input on paper. Section 2 describes the formalized reduction to the original ordinal. Sections 3–4 give the machine-checked upper bound. [Upper bound in Lean](FiniteRowUpper.lean) · [Lower bound in Lean](ColumnDescent.lean) · [Exact verification scope](RELATIVE-MODELS.md)
 
 ## Objects and sources
 
@@ -29,9 +29,38 @@ The public question explicitly asks about $p_2=\beta_3$ and a finite-row upper b
 
 ## The lower bound
 
+### 1. Finite chains of coded models
+
+For $n\ge1$ and a fixed standard diagonal width $t+1$, work in a Henkin model of $T_n$. Choose a real $X$ coding the subset under consideration and the table of numerical word reads. Apply $\beta^n_0\mathsf{RFN}(t+2)$ to obtain
+
+$$
+     X\in_c A_0\in_c\cdots\in_c A_{t+1}\in_c U .
+$$
+
+Here $Y\in_c A$ says that $Y$ is a column of the real $A$. Each model satisfies $\mathsf{ACA}_0$ on the same number domain. All the $A_i$ agree with $U$ on the required $\Sigma^1_n$ tests for their own parameters. The first $t+1$ labels represent the diagonal, the next one bounds them, and $U$ enumerates the available reals. This fixed-length principle is a $\Pi^1_2$ consequence of $T_n$ by [Aguilera, Suzuki and Yokoyama, §2, Corollary 2.15, with $i=n,e=0$](https://arxiv.org/html/2411.17415v1#S2). The [detailed argument](RELATIVE-MODELS.md) specifies the arithmetic tests, the coding of the universal formulas and their use in a nonstandard model. The implication from the fragment to [the Lean reflection premise](ColumnDescent/Principle.lean) is the paper input.
+
+### 2. Reflection and minimality
+
+Use column membership between eligible model codes for the order of labels. At row $r$, counted from one, also require downward preservation of the fixed $\Sigma^1_r$ test. These relations are transitive. Given a link at row $r$, request one real coding an entire replacement block. Record the desired positive facts by numbers. Comparisons between two named models are arithmetic by relativization, at every row. The only unnamed endpoint is the current universe, and the required links into it have row $s<r$. Their downward conditions are at most $\Pi^1_{r-1}$. The request thus costs one $\Sigma^1_r$ test. The old block witnesses it in the upper model, so a copy exists in the lower model. [Encoding](ColumnDescent/Encode.lean) · [Request](ColumnDescent/Request.lean) · [Reflection](ColumnDescent/Reflection.lean)
+
+The positive rules of the certificate checker now transfer a representation to a strictly lower bound. For the particular subset $P$ in the minimum principle let $H(a)$ mean that some element of $P$ has a representation below the eligible label $a$. It is arithmetic in the code of $a$ and the shared $X$ by local tuple coding. The first test provides a diagonal predicate satisfying
+
+$$
+   D(a)\ \longleftrightarrow\
+     \exists b\in_c a\, (H(b)\land\neg D(b)).
+$$
+
+From any witness to $H$ one obtains a witness $b$ to $H\land\neg D$. A lower $H$-witness $c$ would satisfy $D(c)$, giving a still lower witness to $H\land\neg D$ and contradicting transitivity together with $\neg D(b)$. Hence $H$ has a minimal witness. A further step inside $P$ would contradict its minimality. This proves the rooted stopping principle, which yields the minimum principle for a recursive presentation containing the strict cut below $D_n(t)$, with a point above it. The [full proof](RELATIVE-MODELS.md) includes the arithmetic guard on the width and the use of Hilbert completeness. [Localization](ColumnDescent/Localization.lean) · [Minimality](ColumnDescent/Diagonal.lean) · [Cut and rank](FragmentLower.lean)
+
+Consequently $\rho(D_n(t))<p_n$ for each standard $t$. Taking the external supremum of the successors gives $\beta_n\le p_n$. This also gives $\beta_n<p_{n+1}$ by [strict growth of the row limits](RowLimit.lean). The strict inequality at the same index does not follow.
+
+### Earlier argument via constructible levels
+
+The following independent argument gives the weaker endpoint $\beta_{n-1}\le p_n$ for $n\ge2$. It is retained for comparison with the canonical chart criterion in [the fragment audit](LOWER-FRAGMENT.md).
+
 Set $h=n-1$. For $h=1,2$ the calibrations above and inclusion of the comprehension theories give $\beta_h\le p_{h+1}$. In particular $\beta_2=p_1\le p_2\le p_3$ gives the $n=3$ lower bound on paper. The local Lean proof supplies the inclusions; its one-row argument is independent of the calibration, and the two-row comparison remains to be connected to the local presentations. [Analytical comprehension and the Buchholz ordinal, §1](https://arxiv.org/html/2510.14399v1#S1) · [Fragment monotonicity](Fragment.lean) Fix standard $h\ge3$. We will show, separately for each standard $t$, that $T_{h+1}$ proves well-ordering below $D_h(t)$.
 
-### 1. Obtaining a chain of prescribed finite length
+#### Obtaining a chain of prescribed finite length
 
 Let $C_h(t)$ assert that a common countable well-founded code contains levels with ordinal heights
 
@@ -53,7 +82,7 @@ Interpret hereditarily countable sets in $M_i$ by its well-founded trees and wri
 
 This proves $C_h(t)$ in strong dependent choice. Since $\Sigma^1_2$ sentences lie in the conservation range, $T_{h+1}\vdash C_h(t)$ for every externally fixed $t$. The number of model-existence applications in this derivation depends on $t$.
 
-### 2. Copying a fixed-height matrix below its old last label
+#### Copying a fixed-height matrix below its old last label
 
 Number rows from zero. Write $a\triangleleft_r b$ when $a<b$ and $L_a\prec_{\Sigma_{r+1}}L_b$. Label the columns of a matrix by strictly increasing ordinals above $\omega$ from the common code, all $\Sigma_h$-admissible. Require $a\triangleleft_r b$ for each row-$r$ ancestor edge, $0\le r<h$. Apply the preceding construction at $t+1$. Use $\lambda_0,\ldots,\lambda_t$ to label the $t+1$ columns of $D_h(t)$ and reserve $\lambda_{t+1}$ as a strict upper bound in the same coded order.
 
@@ -139,7 +168,7 @@ Taking the supremum over provable $R$ gives $p_n\le\beta_{n+1}$. The grade may v
 
 **The one-row lower bound.** During a right-to-left scan of the depth word, visiting a node at depth $d$ gathers its pending descendants into an ordinal $a$ and places $\omega^a$ before its siblings at depth $d$. Deleting the last node decreases the rank. In a block copy the replacement term is at most a finite multiple of $\omega^a$, strictly below $\omega^{a+1}$. The common prefix preserves this comparison. For each finite diagonal all depths along its descent are bounded and the resulting rank is below $\varepsilon_0$. For the other inequality, $T_1$ proves well-ordering of the recursive comparison of finite-support coefficient vectors over any of its provable well-orders. The highest differing coefficient controls the comparison. Cantor normal form embeds $\omega^\alpha$ into the resulting order when the base has type $\alpha$. Iterating gives $\beta_1\le\varepsilon_0\le p_1\le p_2$. [One-row rank](OneRowRank.lean) · [Object-level minimum principle](OrdinalPowerLower.lean) · [Cantor normal form and iteration](OrdinalPowerType.lean)
 
-**Lower bound at the prescribed level for $n\ge3$.** Lean verifies diagonal cofinality and the rank estimate from a bounded labeling by the canonical row relations. Another checked route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. `rowLimit_le_pto_of_finiteChartDerivations` gives the lower bound if each of these chart sentences is provable in the specified $T_{h+1}$. Deriving the necessary fragment charts or the well-ordering of the individual cuts from the model chains of §1 remains outside the formalization. [Lower-bound geometry and object-level cut formulas](Lower.lean) · [Copying along actual expansions](Copying.lean) · [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
+**Indexed lower bound.** `rowLimit_le_pto_of_reflection` gives $\beta_n\le p_n$ for $n\ge1$ with the explicit model-theoretic hypothesis in §1. A separate route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. The new reflection proof does not require these canonical charts in $T_n$. [Reflection theorem](ColumnDescent.lean) · [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
 
 **Width-two extraction.** `FiniteExtraction.certify_aca` gives a width-two certificate for every $\mathsf{ACA}_0$ presentation. The same width suffices in a higher fragment if all comprehension instances used by the given proof are arithmetical. [Finite extraction](FiniteExtraction.lean) · [Induction](InductionSearch.lean) · [Root assumptions](RootSearch.lean)
 

@@ -3,10 +3,10 @@
 Write $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$ for the supremum of the order types of the recursive linear orders that $\Pi^1_n\text{-}\mathsf{CA}_0$ proves well-founded. Let $\beta_h$ be the order type of all generated Bashicu matrices (BM4) with at most $h$ rows. We prove
 
 $$
-\beta_{n-1}\le p_n\le\beta_{n+1}\qquad(n\ge2).
+\beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
 $$
 
-The **upper bound** $p_n\le\beta_{n+1}$ is formalized in Lean for every $n\ge1$. The **lower bound** $\beta_{n-1}\le p_n$ has a paper proof throughout the displayed range. Lean also verifies it at $n=2$, giving $\beta_1\le p_2\le\beta_3$. For $n\ge3$, the indexed lower bound has yet to be formalized in full. [Upper bound in Lean](FiniteRowUpper.lean) · [Checked two-sided case](Bounds.lean) · [Paper proof of the lower bound](PROOF.md#the-lower-bound)
+The **upper bound** is unconditional in Lean for every $n\ge1$. For the **lower bound**, Lean derives $\beta_n\le p_n$ from finite relative reflection. This raises the previous lower endpoint from $\beta_{n-1}$ to $\beta_n$. The implication from the fragment axioms to reflection is currently a paper argument. At $n=1$ a separate Lean proof is unconditional. [Upper bound](FiniteRowUpper.lean) · [Two-sided theorem](Bounds.lean) · [Lower-bound proof](RELATIVE-MODELS.md) · [Full argument](PROOF.md)
 
 ## The original question and Goucher’s result
 
@@ -25,7 +25,18 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 
 The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ and finite Hilbert derivations of their minimum principles. It packs each block of set quantifiers into one set and compiles a derivation into a program of width $n+1$. Each program yields an order embedding below a particular matrix of height at most $n+1$. That matrix can vary with the proof. Taking the supremum over all proofs gives the non-strict upper bound. The paper explains the equivalence with the primitive recursive presentation convention in the original question. [Theory and ordinal](Fragment.lean) · [Row limits](RowLimit.lean) · [Quantifier blocks](Upper/PackedPrefix.lean) · [Program extraction](NodeAssembly.lean) · [Matrix ranking](Upper/SharedRanking.lean) · [Paper proof of the upper bound](PROOF.md#the-upper-bound)
 
-For the lower bound, Lean verifies $\beta_1\le p_n$ for every $n\ge1$. If the displayed formula is extended to $n=1$, it also verifies $\beta_0=\omega\le p_1$. At $n\ge3$, the available general Lean theorem still requires a derivation in $\Pi^1_n\text{-}\mathsf{CA}_0$ of a ranking statement for each standard width at height $n-1$. [Lower-bound theorems](Bounds.lean) · [Zero rows](Lower.lean) · [Details of the remaining hypothesis](LOWER-FRAGMENT.md)
+## The reflection premise for the lower bound
+
+~~~lean
+import Bounds
+open BMSBounds
+
+example (n : Nat) (hn : 1 ≤ n) (r : ColumnDescent.FragmentReflection n) :
+    rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
+  finiteRowBounds_of_reflection n hn r
+~~~
+
+For instance $\beta_3\le p_3\le\beta_4$ and $\beta_3<\beta_4\le p_4$. Each column carries a coded model. Only boundary links into the current universe need tests of lower complexity. An arithmetic diagonal argument supplies minimality for a single predicate without assuming well-foundedness of membership between all model codes. [Exact reflection principle](ColumnDescent/Principle.lean) · [From reflection to the original PTO](ColumnDescent.lean) · [Other lower-bound approaches](LOWER-FRAGMENT.md)
 
 ## Reproduce the upper-bound check
 
@@ -38,4 +49,4 @@ lake --wfail build +FiniteRowUpper
 lake env leanchecker --fresh FiniteRowUpper
 ```
 
-The axiom report for `BMSBounds.pto_le_next_row` lists `propext`, `Classical.choice`, and `Quot.sound`. To build the full project, including the checked lower-bound cases, run `lake --wfail build`.
+The axiom report for `BMSBounds.pto_le_next_row` lists `propext`, `Classical.choice`, and `Quot.sound`. To build the full project, including the checked lower-bound cases, run `lake --wfail build`. Replay the lower-bound modules with `lake env leanchecker --fresh ColumnDescent`. Use `#check BMSBounds.finiteRowBounds_of_reflection` to see the reflection premise.

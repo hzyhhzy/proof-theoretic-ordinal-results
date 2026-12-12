@@ -1,5 +1,9 @@
 # [Proof-theoretic ordinal results](README.zh-CN.md)
 
-Let $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$ and let $\beta_h$ be the order type of the generated Bashicu matrices of height at most $h$. We prove $\beta_{n-1}\le p_n\le\beta_{n+1}$ for every $n\ge2$. [Finite-row bounds](bms-bounds/README.md)
+Let $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$ and let $\beta_h$ denote the order type of the generated Bashicu matrices with at most $h$ rows. For every $n\ge1$ the [finite-row argument](bms-bounds/PROOF.md) gives
 
-Lean verifies the upper bound for every $n\ge1$ and the lower bound at $n=2$. For $n\ge3$ the lower bound currently has a paper proof only. [Lean proof of the upper bound](bms-bounds/FiniteRowUpper.lean) · [Paper proof](bms-bounds/PROOF.md)
+$$
+\beta_n\le p_n\le\beta_{n+1}.
+$$
+
+Lean proves the [upper bound](bms-bounds/FiniteRowUpper.lean) unconditionally and the [same-height lower bound](bms-bounds/ColumnDescent.lean) from finite relative reflection. The [model-theoretic input](bms-bounds/RELATIVE-MODELS.md) is justified on paper. The one-row lower bound is also unconditional in Lean. The equality $p_2=\beta_3$ remains open here. [Theorems and build instructions](bms-bounds/README.md)

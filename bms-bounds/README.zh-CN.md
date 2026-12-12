@@ -3,10 +3,10 @@
 记 $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$，即 $\Pi^1_n\text{-}\mathsf{CA}_0$ 可证良基的递归线序的序型上确界。记 $\beta_h$ 为所有至多 $h$ 行的可达 Bashicu 矩阵（BM4）的序型。我们证明了
 
 $$
-\beta_{n-1}\le p_n\le\beta_{n+1}\qquad(n\ge2).
+\beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
 $$
 
-**上界** $p_n\le\beta_{n+1}$ 已对所有 $n\ge1$ 完成 Lean 形式化。**下界** $\beta_{n-1}\le p_n$ 对所有 $n\ge2$ 都有纸面证明。Lean 也已验证 $n=2$ 的下界，因此 $\beta_1\le p_2\le\beta_3$ 两侧均已形式化。$n\ge3$ 时，下界通式暂未完成 Lean 形式化。[上界的 Lean 定理](FiniteRowUpper.lean) · [已验证的双侧界](Bounds.lean) · [下界的英文纸面证明](PROOF.md#the-lower-bound)
+**上界**已对所有 $n\ge1$ 无条件形式化。**下界**的 Lean 证明从有限相对反射推出 $\beta_n\le p_n$，把此前的下端点从 $\beta_{n-1}$ 提到 $\beta_n$。从片段公理得到反射原理的步骤目前有纸面论证。$n=1$ 时另有无条件 Lean 证明。[上界](FiniteRowUpper.lean) · [双侧界](Bounds.lean) · [下界的中文证明](RELATIVE-MODELS.zh-CN.md) · [英文总证明](PROOF.md)
 
 ## 原问题与 Goucher 的结果
 
@@ -25,7 +25,18 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 
 形式化用算术公式表示 $\mathbb N$ 上的递归线序，并要求有该序最小元原理的有限 Hilbert 推导。证明把每一块集合量词编码进一个集合，将推导编译成宽度为 $n+1$ 的程序。对每个程序，都能把原线序嵌入某个至多 $n+1$ 行的矩阵的严格初段。具体矩阵可以随证明而变。对所有证明取上确界，就得到非严格上界。英文纸面证明也解释了这个序数定义与原问题所用的原始递归表示为何等价。[体系与序数定义](Fragment.lean) · [矩阵行数极限](RowLimit.lean) · [量词块编码](Upper/PackedPrefix.lean) · [程序提取](NodeAssembly.lean) · [矩阵秩](Upper/SharedRanking.lean) · [上界的英文纸面证明](PROOF.md#the-upper-bound)
 
-下界方面，Lean 已验证每个 $n\ge1$ 都满足 $\beta_1\le p_n$。若把双边公式延伸到 $n=1$，该处的下界 $\beta_0=\omega\le p_1$ 也已验证。对于 $n\ge3$，现有的 Lean 通式仍需要一项前提，即 $\Pi^1_n\text{-}\mathsf{CA}_0$ 能在高度 $n-1$ 处对每个标准宽度分别推出相应的秩图存在句。[下界定理](Bounds.lean) · [零行情形](Lower.lean) · [下界前提的说明](LOWER-FRAGMENT.md)
+## 下界的反射前提
+
+~~~lean
+import Bounds
+open BMSBounds
+
+example (n : Nat) (hn : 1 ≤ n) (r : ColumnDescent.FragmentReflection n) :
+    rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
+  finiteRowBounds_of_reflection n hn r
+~~~
+
+例如 $\beta_3\le p_3\le\beta_4$，且 $\beta_3<\beta_4\le p_4$。证明让每列携带一个编码模型。复制时，仅指向当前宇宙的关系需要低一层的测试。下降用算术对角论证，避免假设所有模型码之间的列关系良基。[反射原理的精确定义](ColumnDescent/Principle.lean) · [从反射到原片段的 PTO](ColumnDescent.lean) · [其他下界方法](LOWER-FRAGMENT.md)
 
 ## 复现上界核验
 
@@ -38,4 +49,4 @@ lake --wfail build +FiniteRowUpper
 lake env leanchecker --fresh FiniteRowUpper
 ```
 
-`BMSBounds.pto_le_next_row` 的公理报告列出 `propext`、`Classical.choice` 和 `Quot.sound`。运行 `lake --wfail build` 可以构建整个项目，包括已验证的下界特例。
+`BMSBounds.pto_le_next_row` 的公理报告列出 `propext`、`Classical.choice` 和 `Quot.sound`。运行 `lake --wfail build` 可以构建整个项目，包括已验证的下界特例。 下界模块可用 `lake env leanchecker --fresh ColumnDescent` 独立重放。用 `#check BMSBounds.finiteRowBounds_of_reflection` 查看反射前提。
