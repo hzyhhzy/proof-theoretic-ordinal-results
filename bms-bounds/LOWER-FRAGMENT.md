@@ -4,7 +4,7 @@ Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, $p_n=|T_n|$, and let $\beta_h$ be the 
 
 ## Same-height bound from finite relative reflection
 
-For $n\ge1$, the new target is $\beta_n\le p_n$. The theorem `finiteRowBounds_of_reflection` uses `ColumnDescent.FragmentReflection n`. The [paper argument](RELATIVE-MODELS.md) derives this premise from the fixed-length reflection theorem of Aguilera, Suzuki and Yokoyama. The Lean proof uses that premise to obtain the positive copying rules and a minimal label for the given subset. It handles nonstandard certificate lengths and constructs guarded fragment presentations. It does not require a canonical well-ordered chart. [Reflection input](ColumnDescent/Principle.lean) · [Derivation of the lower bound](ColumnDescent.lean) · [Two-sided theorem](Bounds.lean)
+For $n\ge1$, the new target is $\beta_n\le p_n$. The theorem `finiteRowBounds_of_beta_chains` uses `BetaReflection n`. The [paper argument](RELATIVE-MODELS.md) derives this premise from the fixed-length reflection theorem of Aguilera, Suzuki and Yokoyama. The Lean proof uses that premise to obtain the positive copying rules and a minimal label for the given subset. It handles nonstandard certificate lengths and constructs guarded fragment presentations. It does not require a canonical well-ordered chart. [Reflection input](RelativeChains/Beta.lean) · [Compilation of the tests](RelativeChains/Universal.lean) · [Derivation of the lower bound](RelativeChains.lean) · [Two-sided theorem](Bounds.lean)
 
 The remaining sections record independent lower-bound criteria, including the earlier route to $\beta_h\le p_{h+1}$ via constructible levels.
 

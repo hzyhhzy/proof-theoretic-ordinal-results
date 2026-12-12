@@ -1,4 +1,4 @@
-import ColumnDescent
+import RelativeChains
 import Copying
 import FiniteRowUpper
 import ArithmeticMatrix
@@ -45,6 +45,24 @@ theorem finiteRowBounds_of_reflection (n : Nat) (hn : 1 ≤ n)
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
   ⟨rowLimit_le_pto_of_reflection n hn refl, pto_le_next_row n hn⟩
 
+theorem finiteRowBounds_of_finite_reflection (n : Nat) (hn : 1 ≤ n)
+    (a : FixedReflection n) : rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
+  finiteRowBounds_of_reflection n hn a.fragment
+
+/-- The model-theoretic hypothesis uses only the two-sorted syntax
+of the fragment and ordinary ACA₀ models, with no BM4 condition. -/
+theorem finiteRowBounds_of_beta_chains (n : Nat) (hn : 1 ≤ n)
+    (a : BetaReflection n) : rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
+  finiteRowBounds_of_finite_reflection n hn a.fixed
+
+/-- Order the same inequalities around the limit of *all* matrices
+of the given height. -/
+theorem rowLimitBounds_of_beta_chains (n : Nat) (hn : 2 ≤ n)
+    (a : BetaReflection n) : pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n := by
+  have lo := pto_le_next_row (n-1) (by omega)
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at lo
+  exact ⟨lo,rowLimit_le_pto_of_beta_chains n (by omega) a⟩
+
 theorem finiteRowBounds_of_charts (n : Nat) (hn : 2 ≤ n)
     (charts : ∀ t, Nonempty (HilbertDerivation (theory n) [] (finiteChartSentence (n-1) t))) :
     rowLimit (n-1) ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
@@ -59,6 +77,9 @@ theorem finiteRowBounds_of_derivations_and_extraction (n : Nat) (hn : 2 ≤ n)
 
 #print axioms finiteRowBounds_of_derivations_and_extraction
 #print axioms finiteRowBounds_of_reflection
+#print axioms finiteRowBounds_of_finite_reflection
+#print axioms finiteRowBounds_of_beta_chains
+#print axioms rowLimitBounds_of_beta_chains
 #print axioms pi12_row_bounds
 #print axioms finiteRowBounds_of_charts
 #print axioms ArithmeticMatrix.compile_correct

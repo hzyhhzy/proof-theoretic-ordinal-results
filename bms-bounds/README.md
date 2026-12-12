@@ -6,7 +6,7 @@ $$
 \beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
 $$
 
-The **upper bound** is unconditional in Lean for every $n\ge1$. For the **lower bound**, Lean derives $\beta_n\le p_n$ from finite relative reflection. This raises the previous lower endpoint from $\beta_{n-1}$ to $\beta_n$. The implication from the fragment axioms to reflection is currently a paper argument. At $n=1$ a separate Lean proof is unconditional. [Upper bound](FiniteRowUpper.lean) · [Two-sided theorem](Bounds.lean) · [Lower-bound proof](RELATIVE-MODELS.md) · [Full argument](PROOF.md)
+The **upper bound** is unconditional in Lean for every $n\ge1$. For the **lower bound**, Lean derives $\beta_n\le p_n$ from finite relative reflection. Lean checks the translation from relative agreement on ordinary $\Sigma^1_n$ formulas to the fixed arithmetic tests used by the proof. This raises the previous lower endpoint from $\beta_{n-1}$ to $\beta_n$. The implication from the fragment axioms to reflection is currently a paper argument. At $n=1$ a separate Lean proof is unconditional. [Upper bound](FiniteRowUpper.lean) · [Two-sided theorem](Bounds.lean) · [Lower-bound proof](RELATIVE-MODELS.md) · [Full argument](PROOF.md)
 
 ## The original question and Goucher’s result
 
@@ -31,12 +31,12 @@ The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ a
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 1 ≤ n) (r : ColumnDescent.FragmentReflection n) :
+example (n : Nat) (hn : 1 ≤ n) (r : BetaReflection n) :
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
-  finiteRowBounds_of_reflection n hn r
+  finiteRowBounds_of_beta_chains n hn r
 ~~~
 
-For instance $\beta_3\le p_3\le\beta_4$ and $\beta_3<\beta_4\le p_4$. Each column carries a coded model. Only boundary links into the current universe need tests of lower complexity. An arithmetic diagonal argument supplies minimality for a single predicate without assuming well-foundedness of membership between all model codes. [Exact reflection principle](ColumnDescent/Principle.lean) · [From reflection to the original PTO](ColumnDescent.lean) · [Other lower-bound approaches](LOWER-FRAGMENT.md)
+For instance $\beta_3\le p_3\le\beta_4$ and $\beta_3<\beta_4\le p_4$. Each column carries a coded model. Only boundary links into the current universe need tests of lower complexity. An arithmetic diagonal argument supplies minimality for a single predicate without assuming well-foundedness of membership between all model codes. [Model chains](RelativeChains/Beta.lean) · [Exact formula complexity](RelativeChains/Sigma.lean) · [From reflection to the original PTO](RelativeChains.lean) · [Other lower-bound approaches](LOWER-FRAGMENT.md)
 
 ## Reproduce the upper-bound check
 
@@ -49,4 +49,4 @@ lake --wfail build +FiniteRowUpper
 lake env leanchecker --fresh FiniteRowUpper
 ```
 
-The axiom report for `BMSBounds.pto_le_next_row` lists `propext`, `Classical.choice`, and `Quot.sound`. To build the full project, including the checked lower-bound cases, run `lake --wfail build`. Replay the lower-bound modules with `lake env leanchecker --fresh ColumnDescent`. Use `#check BMSBounds.finiteRowBounds_of_reflection` to see the reflection premise.
+The axiom report for `BMSBounds.pto_le_next_row` lists `propext`, `Classical.choice`, and `Quot.sound`. To build the full project, including the checked lower-bound cases, run `lake --wfail build`. Replay the lower-bound modules with `lake env leanchecker --fresh RelativeChains`. Use `#check BMSBounds.finiteRowBounds_of_beta_chains` to see the reflection premise.

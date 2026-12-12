@@ -1,6 +1,6 @@
 # 从有限相对反射得到同一行数的 BM4 下界
 
-[English](RELATIVE-MODELS.md) · [双侧界](Bounds.lean) · [反射前提](ColumnDescent/Principle.lean) · [英文总证明](PROOF.md)
+[English](RELATIVE-MODELS.md) · [双侧界](Bounds.lean) · [反射前提](RelativeChains/Beta.lean) · [英文总证明](PROOF.md)
 
 记 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，允许集合参数。$p_n=|T_n|_{\mathrm{WO}}$ 是它可证良序的递归线序的序型上确界，$\beta_n$ 是至多 $n$ 行可达 BM4 矩阵的序型。对每个外部固定的 $n\ge1$，得到
 
@@ -10,7 +10,7 @@ $$
 
 例如 $\beta_3\le p_3\le\beta_4$。又因为 $\beta_3<\beta_4\le p_4$，所以 $\beta_3<p_4$。这里的“一行”指两个端点是相邻行数的极限。$\beta_3<p_3$ 和 $p_2<\beta_3$ 均未由此得出。
 
-**核验范围。** [上界](FiniteRowUpper.lean)已有无条件 Lean 定理。下界的新 Lean 证明以 [`FragmentReflection n`](ColumnDescent.lean) 为显式前提。第 1 节从公开的模型论结果说明如何得到这个前提，这一步是纸面论证。第 2 至 5 节对应已经过 Lean 检查的推导，包括可能非标准的内部长度，以及从下降到原有 `pto` 定义的转换。一行下界另有[无条件 Lean 证明](Bounds.lean)。
+**核验范围。** [上界](FiniteRowUpper.lean)已有无条件 Lean 定理。下界的新 Lean 证明以 [`BetaReflection n`](RelativeChains.lean) 为显式前提。由片段公理得到模型链的存在性仍引用文献。Lean 已核验从模型链到下界的推导，包括可能非标准的内部长度，以及从下降到原有 `pto` 定义的转换。一行下界另有[无条件 Lean 证明](Bounds.lean)。
 
 ## 1. 需要何种相对反射
 
@@ -26,7 +26,7 @@ $$
 
 ### 与 Lean 测试定义的对应
 
-[`Language` 和 `RelativeReflection`](ColumnDescent/Principle.lean) 列出了实际使用的条件。Lean 的行号从 **0** 开始。第 $k$ 行采用固定的 $\Sigma^1_{k+1}$ 公式。它的数参数是 $e$，实数参数是 $p$，还可以使用共同参数 $X$。记该公式在 $A$ 内的值为 $T_k(e,p;A)$。给出 $A$ 的码后，该值可以用算术式表示。由于 $n$ 是外部固定整数，对 $k<n$ 分情况即可在一个算术关系中同时处理所有行，范围外取假。令 `good` 表示这些列组成含 $X$ 的 $\mathsf{ACA}_0$ 模型，可用对并、相对计算、图灵跳封闭等固定算术条件刻画。求投影、在指定位置接上一列都是算术操作。
+[`Language` 和 `RelativeReflection`](ColumnDescent/Principle.lean) 列出了实际使用的条件。Lean 的行号从 **0** 开始。第 $k$ 行采用固定的 $\Sigma^1_{k+1}$ 公式。它的数参数是 $e$，实数参数是 $p$，还可以使用共同参数 $X$。记该公式在 $A$ 内的值为 $T_k(e,p;A)$。给出 $A$ 的码后，该值可以用算术式表示。由于 $n$ 是外部固定整数，对 $k<n$ 分情况即可在一个算术关系中同时处理所有行，范围外取假。具体构造的 `good` 要求 $X$ 是一列，并满足[六个闭包条件](RelativeChains/Closure.lean)，包括取投影、在指定位置接上一列和构造求值表。[编码的 $\mathsf{ACA}_0$ 模型满足这些条件](RelativeChains/Aca.lean)。
 
 `universal` 要求同一测试能对每个固定的算术矩阵 $F,G$ 表示下式，数参数 $b$ 和实数参数 $p$ 可以变化。当前宇宙省略不写。
 
@@ -44,7 +44,14 @@ $\ell$ 只取外部固定的有限多个值。每个否定测试至多是 $\Pi^1
 
 Lean 中的 `ArithmeticMatrix` 和 `ArithmeticFilter` 要求对实现各输入的每个语境都存在[原二阶算术语言中的算术公式](ColumnDescent/Arithmetic.lean)。特别地，可以选取由所有数参数和 $M$ 的**实际实数**取值组成的语境，另把 $X$ 放入一个固定位置。这就给出了对所有所需赋值统一的公式。`Present a` 确保通过算术理解可以把 $a$ 的任意一列取为 $M$ 中的实数。这里不需要对数域 $I$ 的任意外部子集作保证。
 
-以上解释了 `FragmentReflection n` 的纸面来源。Lean 目前把从 $T_n$ 得到它的蕴含作为定理前提。条件定理的公理报告不能代替这一步。
+### 已经形式化的部分
+
+1. [`BetaChains`](RelativeChains/Beta.lean) 要求有编码的 $\mathsf{ACA}_0$ 子模型，相邻模型满足列包含关系，内层与最外层关于 [`Prefix false n`](Fragment.lean) 公式一致。两个环境提升到 $M$ 后必须相等，所以实际比较的参数相同，数参数也可以是非标准数。长度指标 `t` 对应 $t+1$ 个内层模型和一个最外层模型。
+2. [`Compile`](RelativeChains/Compile.lean) 和 [`Templates`](RelativeChains/Templates.lean) 把式 (1) 的两条算术公式编成程序。[求值证书](RelativeChains/Ledger.lean) 记录用到的节点和各节点的值。[`Program`](RelativeChains/Program.lean) 证明每个标准程序所需的表存在且求值正确，从而得到 [`universal`](RelativeChains/Universal.lean)。
+3. [`Prenex.pull`](RelativeChains/Prenex.lean) 允许把唯一指定某个数的算术条件移过任意集合量词前缀。特别地，可以在当前存在块中用单元素集合给数命名。移过全称量词时用到唯一性。[`Definable`](RelativeChains/Definable.lean) 在不同子模型中解释同一个公式，[`sigma`](RelativeChains/Sigma.lean) 证明测试至多使用 $n$ 个块。
+4. [`reflection_of_beta`](RelativeChains/Beta.lean) 用这个复杂度界推出关于 $X,U$ 和固定长度的[具体条件 `Finite`](RelativeChains/Finite.lean)。模型元组保存在 $U$ 的一列里。给出 $U$ 后，[`finiteAr`](RelativeChains/Finite.lean) 证明该关系在每个环境模型中可用算术公式表示。最后经 [`BetaReflection.fixed` 和 `FixedReflection.fragment`](RelativeChains.lean) 得到下降证明所用的前提。
+
+余下的前提是编码模型的存在性。`BetaReflection` 中没有关于测试语言、真值谓词或 BM4 序数比较的假设。
 
 ## 2. 直接用模型码作标签
 
@@ -112,6 +119,7 @@ $$
 
 ~~~sh
 lake --wfail build
+lake env leanchecker --fresh RelativeChains
 lake env leanchecker --fresh ColumnDescent
 lake env leanchecker --fresh Bounds
 lake env leanchecker --fresh OmegaDescent
@@ -123,13 +131,21 @@ lake env leanchecker --fresh OmegaDescent
 import Bounds
 open BMSBounds
 
+#print BetaReflection
+#print RelativeChains.BetaChains
+#print RelativeChains.Agrees
+#print FixedReflection
+#check RelativeChains.sigma
+#check RelativeChains.universal
+#check RelativeChains.reflection_of_beta
 #print ColumnDescent.FragmentReflection
 #print ColumnDescent.RelativeReflection
 #print ColumnDescent.Language
-#check rowLimit_le_pto_of_reflection
-#check rowLimit_lt_next_pto_of_reflection
-#check finiteRowBounds_of_reflection
-#print axioms finiteRowBounds_of_reflection
+#check rowLimit_le_pto_of_beta_chains
+#check rowLimit_lt_next_pto_of_beta_chains
+#check rowLimitBounds_of_beta_chains
+#check finiteRowBounds_of_beta_chains
+#print axioms finiteRowBounds_of_beta_chains
 ~~~
 
-最后一行报告逻辑公理，前几行显示定理的实际假设。即使公理列表只有 `propext`、`Classical.choice` 和 `Quot.sound`，`finiteRowBounds_of_reflection` 仍是带前提的定理。
+最后一行报告逻辑公理，前几行显示定理的实际假设。即使公理列表只有 `propext`、`Classical.choice` 和 `Quot.sound`，`finiteRowBounds_of_beta_chains` 仍是带前提的定理。

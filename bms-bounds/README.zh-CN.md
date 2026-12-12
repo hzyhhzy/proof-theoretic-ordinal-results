@@ -6,7 +6,7 @@ $$
 \beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
 $$
 
-**上界**已对所有 $n\ge1$ 无条件形式化。**下界**的 Lean 证明从有限相对反射推出 $\beta_n\le p_n$，把此前的下端点从 $\beta_{n-1}$ 提到 $\beta_n$。从片段公理得到反射原理的步骤目前有纸面论证。$n=1$ 时另有无条件 Lean 证明。[上界](FiniteRowUpper.lean) · [双侧界](Bounds.lean) · [下界的中文证明](RELATIVE-MODELS.zh-CN.md) · [英文总证明](PROOF.md)
+**上界**已对所有 $n\ge1$ 无条件形式化。**下界**的 Lean 证明从有限相对反射推出 $\beta_n\le p_n$，把此前的下端点从 $\beta_{n-1}$ 提到 $\beta_n$。Lean 已验证如何从模型间对普通 $\Sigma^1_n$ 公式的一致性得到证明所需的各项测试。从片段公理得到模型链的步骤目前有纸面论证。$n=1$ 时另有无条件 Lean 证明。[上界](FiniteRowUpper.lean) · [双侧界](Bounds.lean) · [下界的中文证明](RELATIVE-MODELS.zh-CN.md) · [英文总证明](PROOF.md)
 
 ## 原问题与 Goucher 的结果
 
@@ -31,12 +31,12 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 1 ≤ n) (r : ColumnDescent.FragmentReflection n) :
+example (n : Nat) (hn : 1 ≤ n) (r : BetaReflection n) :
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
-  finiteRowBounds_of_reflection n hn r
+  finiteRowBounds_of_beta_chains n hn r
 ~~~
 
-例如 $\beta_3\le p_3\le\beta_4$，且 $\beta_3<\beta_4\le p_4$。证明让每列携带一个编码模型。复制时，仅指向当前宇宙的关系需要低一层的测试。下降用算术对角论证，避免假设所有模型码之间的列关系良基。[反射原理的精确定义](ColumnDescent/Principle.lean) · [从反射到原片段的 PTO](ColumnDescent.lean) · [其他下界方法](LOWER-FRAGMENT.md)
+例如 $\beta_3\le p_3\le\beta_4$，且 $\beta_3<\beta_4\le p_4$。证明让每列携带一个编码模型。复制时，仅指向当前宇宙的关系需要低一层的测试。下降用算术对角论证，避免假设所有模型码之间的列关系良基。[模型链前提](RelativeChains/Beta.lean) · [量词复杂度](RelativeChains/Sigma.lean) · [从反射到原片段的 PTO](RelativeChains.lean) · [其他下界方法](LOWER-FRAGMENT.md)
 
 ## 复现上界核验
 
@@ -49,4 +49,4 @@ lake --wfail build +FiniteRowUpper
 lake env leanchecker --fresh FiniteRowUpper
 ```
 
-`BMSBounds.pto_le_next_row` 的公理报告列出 `propext`、`Classical.choice` 和 `Quot.sound`。运行 `lake --wfail build` 可以构建整个项目，包括已验证的下界特例。 下界模块可用 `lake env leanchecker --fresh ColumnDescent` 独立重放。用 `#check BMSBounds.finiteRowBounds_of_reflection` 查看反射前提。
+`BMSBounds.pto_le_next_row` 的公理报告列出 `propext`、`Classical.choice` 和 `Quot.sound`。运行 `lake --wfail build` 可以构建整个项目，包括已验证的下界特例。 下界模块可用 `lake env leanchecker --fresh RelativeChains` 独立重放。用 `#check BMSBounds.finiteRowBounds_of_beta_chains` 查看反射前提。

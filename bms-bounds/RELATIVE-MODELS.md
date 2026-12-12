@@ -1,6 +1,6 @@
 # From finite relative reflection to the same-height BM4 bound
 
-[中文](RELATIVE-MODELS.zh-CN.md) · [Bounds](Bounds.lean) · [Model-theoretic input](ColumnDescent/Principle.lean) · [Full argument](PROOF.md)
+[中文](RELATIVE-MODELS.zh-CN.md) · [Bounds](Bounds.lean) · [Model-theoretic input](RelativeChains/Beta.lean) · [Full argument](PROOF.md)
 
 Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$ with set parameters, $p_n=|T_n|_{\mathrm{WO}}$, and $\beta_n$ for the order type of the generated BM4 matrices of height at most $n$. For each standard $n\ge1$ we obtain
 
@@ -10,7 +10,7 @@ $$
 
 For instance $\beta_3\le p_3\le\beta_4$. Also $\beta_3<p_4$, since $\beta_3<\beta_4\le p_4$. Neither $\beta_3<p_3$ nor $p_2<\beta_3$ follows. The two endpoints in the box are consecutive **row limits**. Their ordinal difference is not being estimated.
 
-**Verification status.** The upper bound is [unconditional in Lean](FiniteRowUpper.lean). The new Lean proof of the lower bound starts from [`FragmentReflection n`](ColumnDescent.lean), a principle about models of the original fragment. The argument for this principle from the literature is given in §1 on paper. Sections 2–5 explain the formalized reduction, including nonstandard lengths and the passage to the original ordinal `pto`. There is no change of theory or definition of the ordinal. The one-row inequality also has an [independent unconditional proof](Bounds.lean).
+**Verification status.** The upper bound is [unconditional in Lean](FiniteRowUpper.lean). The new Lean proof of the lower bound starts from [`BetaReflection n`](RelativeChains.lean), a principle about models of the original fragment. The existence of these chains in models of the fragment is the paper input. Sections 1–5 explain the formalized reduction, including nonstandard lengths and the passage to the original ordinal `pto`. There is no change of theory or definition of the ordinal. The one-row inequality also has an [independent unconditional proof](Bounds.lean).
 
 ## 1. The input from relative reflection
 
@@ -26,7 +26,7 @@ This is the application of $\beta^n_0\mathsf{RFN}(s)$ in [Aguilera, Suzuki and Y
 
 ### The exact test interface
 
-[`Language` and `RelativeReflection`](ColumnDescent/Principle.lean) specify which part of this assertion the reduction uses. In the code the first row is numbered **zero**. A level-$k$ test $T_k(e,p;A)$ is a fixed $\Sigma^1_{k+1}$ formula with number argument $e$, one real parameter $p$, and the shared oracle $X$, evaluated in the domain enumerated by $A$. With $A$ given it is arithmetic because each set quantifier ranges over the columns of $A$. For the finitely many $k<n$ this is one arithmetic relation by cases, false outside the range. Let `good` mean that the columns form an $\mathsf{ACA}_0$ model containing $X$. One may use the usual arithmetic closure test by join, relative computation and jump. Column projection and extending a tuple at a specified position are fixed arithmetic operations.
+[`Language` and `RelativeReflection`](ColumnDescent/Principle.lean) specify which part of this assertion the reduction uses. In the code the first row is numbered **zero**. A level-$k$ test $T_k(e,p;A)$ is a fixed $\Sigma^1_{k+1}$ formula with number argument $e$, one real parameter $p$, and the shared oracle $X$, evaluated in the domain enumerated by $A$. With $A$ given it is arithmetic because each set quantifier ranges over the columns of $A$. For the finitely many $k<n$ this is one arithmetic relation by cases, false outside the range. The predicate `good` requires $X$ to be a column and imposes [six closure conditions](RelativeChains/Closure.lean). These include column projection, extending a tuple at a specified position, and constructing evaluation tables. [Every coded $\mathsf{ACA}_0$ model](RelativeChains/Aca.lean) has this closure.
 
 Here is why one choice of the tests works for the `universal` field. At level $k$ they must name, uniformly in $b,p$, every question
 
@@ -44,7 +44,14 @@ More explicitly, construct the tests by external induction on $k$. For formula n
 
 There is a small distinction between the semantic parameters of the Lean interface and the displayed formulas. `ArithmeticMatrix` and `ArithmeticFilter` require an [ordinary arithmetic formula](ColumnDescent/Arithmetic.lean) for every context realizing their inputs. Choose the context whose arguments range over all tuples of the indicated number variables and **actual reals of $M$**, with those variables as the corresponding coordinates of the environment and $X$ as a further fixed coordinate. This yields one formula for all assignments needed in (1). The restriction `Present a` ensures that every column being tested is a real of $M$ by arithmetic comprehension. There is no promise about arbitrary external subsets of $I$.
 
-This constructs the language and chain required by `FragmentReflection n` on paper. Lean currently takes that implication from the fragment as an explicit hypothesis. In particular the axiom report for the conditional theorem does not certify this step.
+### What Lean constructs
+
+1. [`BetaChains`](RelativeChains/Beta.lean) uses actual $\mathsf{ACA}_0$ submodels, adjacent code membership, and agreement on formulas with [`Prefix false n`](Fragment.lean). Environments must agree after both are mapped into $M$. The common parameters are therefore checked, including nonstandard numbers. For a chain indexed by `t` there are $t+1$ inner models and a final model.
+2. [`Compile`](RelativeChains/Compile.lean) and [`Templates`](RelativeChains/Templates.lean) compile the two arithmetic formulas in (1) to programs. The [certificate](RelativeChains/Ledger.lean) records the active nodes and their values. [`Program`](RelativeChains/Program.lean) proves existence of tables and correctness at standard programs. This supplies [`universal`](RelativeChains/Universal.lean).
+3. [`Prenex.pull`](RelativeChains/Prenex.lean) moves the arithmetic check for a uniquely specified number through an arbitrary set prefix. In particular, the number may be named by a singleton in the current existential block. Uniqueness is essential for commuting the check with a universal quantifier. [`Definable`](RelativeChains/Definable.lean) interprets the resulting formula in multiple submodels, and [`sigma`](RelativeChains/Sigma.lean) proves the bound of $n$ blocks for the tests.
+4. [`reflection_of_beta`](RelativeChains/Beta.lean) uses that bound to deduce the [concrete condition `Finite`](RelativeChains/Finite.lean) for $X,U$ and the fixed length. The tuple of models is stored in a column of $U$. When $U$ is given, [`finiteAr`](RelativeChains/Finite.lean) establishes arithmetic definability in each ambient model. Finally, [`BetaReflection.fixed` and `FixedReflection.fragment`](RelativeChains.lean) give the hypothesis used in the descent proof.
+
+The remaining premise concerns existence of the coded models. No test language, truth predicate, or BM4 order comparison is supplied as part of `BetaReflection`.
 
 ## 2. Positive diagrams on coded models
 
@@ -112,6 +119,7 @@ After [preparing the pinned sources](README.md#reproduce-the-upper-bound-check),
 
 ~~~sh
 lake --wfail build
+lake env leanchecker --fresh RelativeChains
 lake env leanchecker --fresh ColumnDescent
 lake env leanchecker --fresh Bounds
 lake env leanchecker --fresh OmegaDescent
@@ -123,13 +131,21 @@ The declarations to inspect are
 import Bounds
 open BMSBounds
 
+#print BetaReflection
+#print RelativeChains.BetaChains
+#print RelativeChains.Agrees
+#print FixedReflection
+#check RelativeChains.sigma
+#check RelativeChains.universal
+#check RelativeChains.reflection_of_beta
 #print ColumnDescent.FragmentReflection
 #print ColumnDescent.RelativeReflection
 #print ColumnDescent.Language
-#check rowLimit_le_pto_of_reflection
-#check rowLimit_lt_next_pto_of_reflection
-#check finiteRowBounds_of_reflection
-#print axioms finiteRowBounds_of_reflection
+#check rowLimit_le_pto_of_beta_chains
+#check rowLimit_lt_next_pto_of_beta_chains
+#check rowLimitBounds_of_beta_chains
+#check finiteRowBounds_of_beta_chains
+#print axioms finiteRowBounds_of_beta_chains
 ~~~
 
-The last line reports Lean's logical axioms. The preceding lines display the hypotheses. In particular `finiteRowBounds_of_reflection` is a conditional theorem even when the axiom report contains only `propext`, `Classical.choice` and `Quot.sound`.
+The last line reports Lean's logical axioms. The preceding lines display the hypotheses. In particular `finiteRowBounds_of_beta_chains` is a conditional theorem even when the axiom report contains only `propext`, `Classical.choice` and `Quot.sound`.

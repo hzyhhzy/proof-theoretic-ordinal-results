@@ -6,4 +6,4 @@ $$
 \beta_n\le p_n\le\beta_{n+1}.
 $$
 
-Lean proves the [upper bound](bms-bounds/FiniteRowUpper.lean) unconditionally and the [same-height lower bound](bms-bounds/ColumnDescent.lean) from finite relative reflection. The [model-theoretic input](bms-bounds/RELATIVE-MODELS.md) is justified on paper. The one-row lower bound is also unconditional in Lean. The equality $p_2=\beta_3$ remains open here. [Theorems and build instructions](bms-bounds/README.md)
+Lean proves the [upper bound](bms-bounds/FiniteRowUpper.lean) unconditionally and the [same-height lower bound](bms-bounds/RelativeChains.lean) from finite chains of relatively correct coded models. The [model-theoretic input](bms-bounds/RELATIVE-MODELS.md) is justified on paper. The one-row lower bound is also unconditional in Lean. The equality $p_2=\beta_3$ remains open here. [Theorems and build instructions](bms-bounds/README.md)
