@@ -8,7 +8,7 @@ $$
 
 [Lean 已验证等式](Forest.lean)。例如 $\varepsilon_0=p_0=\beta_1<p_1=\beta_2<p_2=\beta_3<p_3=\beta_4$。上界控制片段中的每一份证明，下界给出一族在下一行极限中共尾的可证良序。
 
-[主定理](Forest.lean) · [算术理解](ACA.zh-CN.md) · [第一层](FIRST.zh-CN.md) · [开放森林](FORESTS.zh-CN.md) · [模型链](RELATIVE-MODELS.zh-CN.md) · [上界](FiniteRowUpper.lean) · [英文总证明](PROOF.md)
+[主定理](Forest.lean) · [比较与初段](CUTS.zh-CN.md) · [算术理解](ACA.zh-CN.md) · [第一层](FIRST.zh-CN.md) · [开放森林](FORESTS.zh-CN.md) · [模型链](RELATIVE-MODELS.zh-CN.md) · [上界](FiniteRowUpper.lean) · [英文总证明](PROOF.md)
 
 ## 原问题与 Goucher 的结果
 
@@ -25,7 +25,7 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
   pto_le_next_row n hn
 ```
 
-形式化用算术公式表示 $\mathbb N$ 上的递归线序，并要求有该序最小元原理的有限 Hilbert 推导。证明把每一块集合量词编码进一个集合，将推导编译成宽度为 $n+1$ 的程序。对每个程序，都能把原线序嵌入某个至多 $n+1$ 行的矩阵的严格初段。具体矩阵可以随证明而变。对所有证明取上确界，就得到非严格上界。英文纸面证明也解释了这个序数定义与原问题所用的原始递归表示为何等价。[体系与序数定义](Fragment.lean) · [矩阵行数极限](RowLimit.lean) · [量词块编码](Upper/PackedPrefix.lean) · [程序提取](NodeAssembly.lean) · [矩阵秩](Upper/SharedRanking.lean) · [上界的英文纸面证明](PROOF.md#the-upper-bound)
+形式化用算术公式表示 $\mathbb N$ 上的递归线序，并要求有该序最小元原理的有限 Hilbert 推导。证明把每一块集合量词编码进一个集合，将推导编译成宽度为 $n+1$ 的程序。对每个程序，都能把原线序嵌入某个至多 $n+1$ 行的矩阵的严格初段。具体矩阵可以随证明而变。对所有证明取上确界，就得到非严格上界。进一步要求标准二元关系原始递归，[Lean 也证明了上确界不变](Primitive.lean)。若另行规定程序必须采用某种固定的图公式，则见[英文纸面论证](PROOF.md#objects-and-sources)。[体系与序数定义](Fragment.lean) · [矩阵行数极限](RowLimit.lean) · [量词块编码](Upper/PackedPrefix.lean) · [程序提取](NodeAssembly.lean) · [矩阵秩](Upper/SharedRanking.lean) · [上界的英文纸面证明](PROOF.md#the-upper-bound)
 
 ## 等式的 Lean 定理
 
@@ -41,6 +41,8 @@ example : pto 1 = rowLimit 2 := pi11_eq_two_rows
 example : pto 2 = rowLimit 3 := pi12_eq_three_rows
 example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
+#check primitivePto_eq_pto
+#check pto_eq_iSup_diagonal
 #check pto_strictMono
 #check pto_eq_seedRank
 #check matrixRank_lt_pto_iff
@@ -75,12 +77,16 @@ open BMSBounds
 #check Segment.a3_independent
 #check Segment.a4_independent
 #check Segment.a4_guarded_provable
+#check MatrixCut.sharp_seed 2
+#check MatrixCut.exists_exact
 #print axioms Segment.a4_independent
 ~~~
 
 [填充引理](SeedPadding.lean)把这一初段的证明转化为整个自然数域上某个递归序的证明，其中有一点位于该初段之上。若 $T_2$ 能证明原命题，就有 $\beta_3<p_2$，与上界矛盾。标准模型中的真性又排除了否定命题的证明。这里考察的是整个初段的最小元原理，所以独立性与 $p_2=\beta_3$ 相容。
 
-另一个公式在比较关系中加入了一个真算术条件，检查根的宽度。两个公式在标准模型中定义同一个关系。对于带宽度条件的版本，Lean 还构造了 $T_4$ 中的证明。这里没有判定 $T_3$ 的情形。[两种表示的详细说明](RELATIVE-MODELS.zh-CN.md#种子初段的独立性)
+另一个公式在比较关系中加入了一个真算术条件，检查根的宽度。两个公式在标准模型中定义同一个关系。对于带宽度条件的版本，Lean 还构造了 $T_4$ 中的证明。这里没有判定 $T_3$ 能否证明[这两个特定公式](RELATIVE-MODELS.zh-CN.md#种子初段的独立性)。
+
+[`MatrixCut.sharp_seed`](MatrixCut.lean) 允许选取另一个真算术条件。加上这个条件后，同一 $A_4$ 初段的最小元原理独立于 $T_2$，且可在 $T_3$ 中证明。对**任意**可达矩阵 $a$，都能为其规范码上的严格初段选择一个固定公式，使最低可证片段恰为 $T_{\max\{H(a)-1,0\}}$，其中 $H(a)$ 是裁剪后的行数。从 $A_{n+2}$ 起，对相应的编码关系选用任何算术表示，其最小元原理都独立于 $T_n$。[精确陈述与例子](CUTS.zh-CN.md)
 
 ## 复现核验
 

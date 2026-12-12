@@ -151,7 +151,7 @@ $$
 
 为什么原片段中的一个证明会给出**严格**下界？[填充等价性](SeedPadding.lean)在 $T_n$ 的每个模型中都成立。先把初段中的无效码按自然数顺序放在最前面，再接上有效码构成的严格初段，最后把初段外的数按自然数顺序放在末尾。给定非空集合，取它遇到的第一段。在两个辅助段中，用算术理解和自然数最小元原理即可。在有效段中，应用 $S_{h,t}$ 的最小元原理。反过来，$S_{h,t}$ 的每条边都是填充关系的边。在标准模型中，填充后的序有一点位于整个严格初段之上，故它的序型严格大于 $\rho(D_h(t))$。对于 $G_{h,t}$，按第 5 节的方法在填充后的比较关系中保留宽度条件。
 
-取 $h=n+2$ 和 $t=1$。若 $T_n$ 能证明两个版本中的任一个，就有 $\beta_{n+1}<p_n$，与 $n\ge0$ 时的等式 $p_n=\beta_{n+1}$ 矛盾。标准模型中的可靠性排除了两个否定命题的证明。这就得到 [`Segment.independent_all`](SeedIndependence.lean)。由 [`matrixRank_eq_pto_iff`](Forest.lean)，$A_{n+2}$ 是唯一秩为 $p_n$ 的可达矩阵。仅凭这一点无法断言更小的秩的每个具体表示均可证。中间片段能否证明这两个特定公式仍需单独研究。
+取 $h=n+2$ 和 $t=1$。若 $T_n$ 能证明两个版本中的任一个，就有 $\beta_{n+1}<p_n$，与 $n\ge0$ 时的等式 $p_n=\beta_{n+1}$ 矛盾。标准模型中的可靠性排除了两个否定命题的证明。这就得到 [`Segment.independent_all`](SeedIndependence.lean)。由 [`matrixRank_eq_pto_iff`](Forest.lean)，$A_{n+2}$ 是唯一秩为 $p_n$ 的可达矩阵。仅凭这一点无法断言更小的秩的每个具体表示均可证。中间片段能否证明这两个特定公式仍需单独研究。允许选择另一个真算术条件时，[`MatrixCut.sharp_seed`](MatrixCut.lean) 证明了同一编码初段的最小元原理独立于 $T_n$ 且可在 $T_{n+1}$ 中证明。[任意矩阵的情形](CUTS.zh-CN.md)
 
 ## 复核
 
@@ -198,4 +198,4 @@ open BMSBounds
 #print axioms rowLimitBounds
 ~~~
 
-核验时同时查看定理类型和逻辑公理列表。`finiteRowBounds_of_beta_chains` 仍保留了另一条路线的前提 `BetaReflection n`。主定理 `finiteRowBounds` 的输入只有 $n$ 和 $1\le n$。所列主结论只使用 `propext`、`Classical.choice` 和 `Quot.sound`。
+核验时同时查看定理类型和逻辑公理列表。`finiteRowBounds_of_beta_chains` 仍保留了另一条路线的前提 `BetaReflection n`。主等式 `pto_eq_rowLimit` 只需给出自然数指标。早先的 `finiteRowBounds` 的输入只有 $n$ 和 $1\le n$。所列主结论只使用 `propext`、`Classical.choice` 和 `Quot.sound`。

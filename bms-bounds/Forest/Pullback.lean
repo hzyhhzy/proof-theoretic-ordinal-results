@@ -97,8 +97,8 @@ theorem minimum (hm : Theory.Models M (theory h)) (pos : 0 < h)
     (scope : InScope D h t (t+1)) : Segment.Minimum M (Segment.segment (h+1) t) :=
   minimum_of_spine hm D b peel start (run hm pos laws refl _ _ scope)
 
-theorem diagonal_lt (pos : 0 < h) (ref : FixedReflection h) (t : ℕ) :
-    matrixRank (BMSBounds.diagonal (h+1) t) < pto h := by
+theorem diagonal_guard (pos : 0 < h) (ref : FixedReflection h) (t : ℕ) :
+    GuardedDiagonal h (h+1) t := by
   obtain ⟨c⟩ := programs
   obtain ⟨b⟩ := functionCode (Picture.image_pr h)
   have e := c.effective
@@ -106,13 +106,17 @@ theorem diagonal_lt (pos : 0 < h) (ref : FixedReflection h) (t : ℕ) :
   have laws := protectRules e (h:=h) (by rw [v]; exact Word.rules h)
   obtain ⟨φ,a,u,s⟩ := laws.both ((peelsGuard e v b).both
     ((startGuard e v b t).both (scopeGuard e v h t (t+1) le_rfl)))
-  apply diagonalRank_lt_of_guard φ a u
+  refine ⟨φ,a,u,?_⟩
   intro M hm g
   obtain ⟨w,p,start,scope⟩ := s M g
   letI := e.readable M
   apply (Segment.padding hm _ _).mp
   apply (Segment.minimum_iff _).mpr
   exact minimum hm pos (ref M hm) _ w b p start scope
+
+theorem diagonal_lt (pos : 0 < h) (ref : FixedReflection h) (t : ℕ) :
+    matrixRank (BMSBounds.diagonal (h+1) t) < pto h :=
+  (diagonal_guard pos ref t).strict
 
 /-- Supremum over external widths, after obtaining a separate
 well-order derivation for each guarded recursive comparison. -/

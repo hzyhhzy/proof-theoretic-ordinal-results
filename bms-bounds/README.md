@@ -8,7 +8,7 @@ $$
 
 [Lean verifies the equality](Forest.lean). For example, $\varepsilon_0=p_0=\beta_1<p_1=\beta_2<p_2=\beta_3<p_3=\beta_4$. One direction bounds every proof in the fragment. The other gives provable well-orders reaching cofinally far into the next row limit.
 
-[Main theorem](Forest.lean) · [Arithmetic comprehension](ACA.md) · [First level](FIRST.md) · [Open forests](FORESTS.md) · [Model chains](RELATIVE-MODELS.md) · [Upper bound](FiniteRowUpper.lean) · [Full argument](PROOF.md)
+[Main theorem](Forest.lean) · [Comparisons and initial segments](CUTS.md) · [Arithmetic comprehension](ACA.md) · [First level](FIRST.md) · [Open forests](FORESTS.md) · [Model chains](RELATIVE-MODELS.md) · [Upper bound](FiniteRowUpper.lean) · [Full argument](PROOF.md)
 
 ## The original question and Goucher’s result
 
@@ -25,7 +25,7 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
   pto_le_next_row n hn
 ```
 
-The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ and finite Hilbert derivations of their minimum principles. It packs each block of set quantifiers into one set and compiles a derivation into a program of width $n+1$. Each program yields an order embedding below a particular matrix of height at most $n+1$. That matrix can vary with the proof. Taking the supremum over all proofs gives the non-strict upper bound. The paper explains the equivalence with the primitive recursive presentation convention in the original question. [Theory and ordinal](Fragment.lean) · [Row limits](RowLimit.lean) · [Quantifier blocks](Upper/PackedPrefix.lean) · [Program extraction](NodeAssembly.lean) · [Matrix ranking](Upper/SharedRanking.lean) · [Paper proof of the upper bound](PROOF.md#the-upper-bound)
+The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ and finite Hilbert derivations of their minimum principles. It packs each block of set quantifiers into one set and compiles a derivation into a program of width $n+1$. Each program yields an order embedding below a particular matrix of height at most $n+1$. That matrix can vary with the proof. Taking the supremum over all proofs gives the non-strict upper bound. [Lean also verifies](Primitive.lean) the same supremum when the standard binary relation must be primitive recursive. The [paper argument](PROOF.md#objects-and-sources) covers the additional convention of prescribing a particular formula for a program. [Theory and ordinal](Fragment.lean) · [Row limits](RowLimit.lean) · [Quantifier blocks](Upper/PackedPrefix.lean) · [Program extraction](NodeAssembly.lean) · [Matrix ranking](Upper/SharedRanking.lean) · [Paper proof of the upper bound](PROOF.md#the-upper-bound)
 
 ## Equality in Lean
 
@@ -41,6 +41,8 @@ example : pto 1 = rowLimit 2 := pi11_eq_two_rows
 example : pto 2 = rowLimit 3 := pi12_eq_three_rows
 example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
+#check primitivePto_eq_pto
+#check pto_eq_iSup_diagonal
 #check pto_strictMono
 #check pto_eq_seedRank
 #check matrixRank_lt_pto_iff
@@ -75,12 +77,16 @@ open BMSBounds
 #check Segment.a3_independent
 #check Segment.a4_independent
 #check Segment.a4_guarded_provable
+#check MatrixCut.sharp_seed 2
+#check MatrixCut.exists_exact
 #print axioms Segment.a4_independent
 ~~~
 
 The [padding lemma](SeedPadding.lean) converts a proof for that segment to a proof for a recursive order on all natural numbers with a point above the segment. A $T_2$ proof would therefore give $\beta_3<p_2$, contrary to the upper bound. Standard-model truth rules out a proof of the negation. The equality $p_2=\beta_3$ is consistent with independence because the minimum principle here concerns the entire segment.
 
-A second formula includes the true arithmetic check that the root has the displayed width. It defines the same relation in the standard model. For this guarded formula Lean also constructs a $T_4$ proof. These results leave the $T_3$ case open. [Details of the two presentations](RELATIVE-MODELS.md#independence-at-a-seed)
+A second formula includes the true arithmetic check that the root has the displayed width. It defines the same relation in the standard model. For this guarded formula Lean also constructs a $T_4$ proof. Whether $T_3$ proves either of [these two formulas](RELATIVE-MODELS.md#independence-at-a-seed) is left open here.
+
+[`MatrixCut.sharp_seed`](MatrixCut.lean) gives a possibly different true arithmetic guard. With this guard the minimum principle for the same $A_4$ segment is independent of $T_2$ and provable in $T_3$. For **every** generated matrix $a$, one can choose a single formula for the strict segment on canonical codes whose least proving fragment is $T_{\max\{H(a)-1,0\}}$, where $H(a)$ is the trimmed height. At and above $A_{n+2}$ every arithmetic formula defining that same coded relation gives independence of $T_n$. [Precise statements and examples](CUTS.md)
 
 ## Reproduce the checks
 

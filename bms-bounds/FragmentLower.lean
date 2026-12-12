@@ -525,7 +525,7 @@ def guardFormula (s : Sentence sig) (r : Binary) : Binary :=
   .conj (s.substitute (show Substitution sig [] [] [] [N,N] from
     .map (fun v => nomatch v) (fun v => nomatch v))) r
 
-private theorem guard_read {M : Structure.{0,0,0,0} sig} (s : Sentence sig) (r : Binary) (i j : Num M) :
+theorem guard_read {M : Structure.{0,0,0,0} sig} (s : Sentence sig) (r : Binary) (i j : Num M) :
     Rel (guardFormula s r) i j ↔ s.TrueIn M ∧ Rel r i j := by
   change (guardFormula s r).satisfies _ ↔ _
   simp only [guardFormula,Formula.satisfies,Formula.satisfies_substitute]
@@ -535,7 +535,7 @@ private theorem guard_read {M : Structure.{0,0,0,0} sig} (s : Sentence sig) (r :
   apply congrArg (fun e => s.satisfies e)
   apply Env.ext <;> intro k v <;> cases v
 
-private noncomputable def guardedProof {n} (s : Sentence sig) (r : Binary)
+noncomputable def guardedProof {n} (s : Sentence sig) (r : Binary)
     (entails : ∀ M : Structure.{0,0,0,0} sig, Theory.Models M (theory n) → s.TrueIn M → (sentence r).TrueIn M) :
     HilbertDerivation (theory n) [] (sentence (guardFormula s r)) := fragmentDerive (by
   intro M hM
@@ -564,7 +564,7 @@ private theorem cut_standard_total (p : Presentation) (c x y) :
   · exact p.comparable x y
   · omega
 
-private theorem guardedCut_standard (p : Presentation) (c : Nat) (s : Sentence sig) (hs : s.TrueIn fullModel)
+theorem guardedCut_standard (p : Presentation) (c : Nat) (s : Sentence sig) (hs : s.TrueIn fullModel)
     (i j : Nat) : interprets (guardFormula s (cutFormula p.formula c)) i j ↔ CutLT p.lt c i j := by
   exact (guard_read (M:=fullModel) _ _ _ _).trans ((and_iff_right hs).trans (cutFormula_read _ _ _ _))
 
@@ -599,10 +599,11 @@ private theorem sourceCodeLess {h : Nat} {a b : GeneratedArray}
 
 /-- A true arithmetic guard on a whole diagonal cut preserves its required
 standard order type, although it may empty the comparison in other models. -/
-theorem diagonalRank_lt_of_guard {n h t : Nat} (g : Sentence sig) (ag : Arithmetic g)
+theorem diagonalRank_lt_guardedCutType {n h t : Nat} (g : Sentence sig) (ag : Arithmetic g)
     (hg : g.TrueIn fullModel) (entails : ∀ M : Structure.{0,0,0,0} sig,
       Theory.Models M (theory n) → g.TrueIn M → (sentence (diagonalFormula h t)).TrueIn M) :
-    matrixRank (diagonal h t) < pto n := by
+    matrixRank (diagonal h t) < Ordinal.type
+      (guardedCutPresentation (fixedHeightPresentation h) (diagonalCode h t) g ag hg entails).toPresentation.lt := by
   let p := fixedHeightPresentation h
   let c := diagonalCode h t
   let f := guardedCutPresentation p c g ag hg entails
@@ -622,7 +623,25 @@ theorem diagonalRank_lt_of_guard {n h t : Nat} (g : Sentence sig) (ag : Arithmet
       ⟨code_l a.val,(read _ _).mpr (.inr (.inl ⟨mem a,notc⟩))⟩
     refine ⟨RelEmbedding.ofMonotone inject (fun a b step => ?_)⟩
     exact (read _ _).mpr (.inl ⟨mem a,mem b,sourceCodeLess (height a) (height b) step⟩)
-  exact (bounded.trans_lt (Ordinal.typein_lt_type _ _)).trans_le (presentation_le_pto _)
+  exact bounded.trans_lt (Ordinal.typein_lt_type _ _)
+
+theorem diagonalRank_lt_of_guard {n h t : Nat} (g : Sentence sig) (ag : Arithmetic g)
+    (hg : g.TrueIn fullModel) (entails : ∀ M : Structure.{0,0,0,0} sig,
+      Theory.Models M (theory n) → g.TrueIn M → (sentence (diagonalFormula h t)).TrueIn M) :
+    matrixRank (diagonal h t) < pto n :=
+  (diagonalRank_lt_guardedCutType g ag hg entails).trans_le (presentation_le_pto _)
+
+/-- Existence of a true arithmetic guard that suffices for this
+particular diagonal in every Henkin model of the fragment. -/
+def GuardedDiagonal (n h t : ℕ) : Prop :=
+  ∃ g : Sentence sig, Arithmetic g ∧ g.TrueIn fullModel ∧
+    ∀ M : Structure.{0,0,0,0} sig, Theory.Models M (theory n) → g.TrueIn M →
+      (sentence (diagonalFormula h t)).TrueIn M
+
+theorem GuardedDiagonal.strict {n h t : ℕ} (p : GuardedDiagonal n h t) :
+    matrixRank (diagonal h t) < pto n := by
+  obtain ⟨g,ag,hg,e⟩ := p
+  exact diagonalRank_lt_of_guard g ag hg e
 
 theorem rowLimit_le_pto_of_widthGuardedCharts {n h : Nat}
     (supply : ∀ t (M : Structure.{0,0,0,0} sig), Theory.Models M (theory n) →
