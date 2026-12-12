@@ -1,10 +1,12 @@
 # [用开放森林确定有限层分析理解的证明论序数](FORESTS.md)
 
-令 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，令 $p_n$ 为 $T_n$ 可证良序的递归线序的序型上确界。令 $\beta_h$ 为所有至多 $h$ 行的可达 BM4 矩阵按严格展开关系排列的序型。[主定理](Forest.lean)给出
+令 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，令 $p_n$ 为 $T_n$ 可证良序的递归线序的序型上确界。令 $\beta_h$ 为所有至多 $h$ 行的可达 BM4 矩阵按严格展开关系排列的序型。在正整数层级，[主定理](Forest.lean)给出
 
 $$
                          p_n=\beta_{n+1}\qquad(n\ge 1).
 $$
+
+[算术理解的证明](ACA.zh-CN.md)用算术归纳处理副本数量，另证上界，由此把公式扩展到 $n=0$。下文假定 $n\ge 1$。
 
 特别地，$p_2=\beta_3=\rho((0000)(1111))$。这里 $\rho$ 取严格初段的序型。三行极限由四行种子表示。
 
@@ -127,8 +129,10 @@ open BMSBounds
 
 #check next_diagonal_lt_pto
 #check pto_eq_next_row
+#check aca_eq_one_row
+#check pto_eq_rowLimit
 #check pi11_eq_two_rows
 #check pi12_eq_three_rows
 #check row_eq_previous_pto
-#print axioms pto_eq_next_row
+#print axioms pto_eq_rowLimit
 ~~~

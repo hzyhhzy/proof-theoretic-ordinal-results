@@ -1,6 +1,5 @@
 import SeedPadding
-import Ramified
-import FiniteRowUpper
+import Forest
 
 /-! The minimum principle below the seed of height n+2 is independent of fragment n. A guarded version is provable two fragments higher. -/
 
@@ -84,14 +83,40 @@ theorem presentation_lt_next_row (hn : 1 ≤ n) (q : FragmentPresentation n) :
   (Upper.type_lt_rowOrdinal_of_certified q.toPresentation (by omega : 2 ≤ n+1)
     (finite_extraction n hn q)).trans_eq (rowOrdinal_eq_rowLimit _)
 
+/-- Each individual proof yields a strict bound, including at level zero. -/
+theorem presentation_lt_pto (q : FragmentPresentation n) :
+    Ordinal.type q.toPresentation.lt < pto n := by
+  cases n with
+  | zero => rw [aca_eq_epsilon]; exact ACA.presentation_lt_epsilon q
+  | succ m => rw [pto_eq_rowLimit]; exact presentation_lt_next_row (by omega) q
+
+theorem seed_type_eq_pto (n : ℕ) : Ordinal.type (lt (n+2) 1) = pto n :=
+  (seed_type (n+1)).trans (rowLimit_succ_eq_pto n)
+
 /-- The strict cut at A_(n+2) has type β_(n+1). Both presentations
-of its minimum principle are independent of T_n, even if p_n=β_(n+1). -/
+of its minimum principle are independent of T_n. -/
 theorem independent (n : Nat) (hn : 1 ≤ n) :
     Independent n (sentence (segment (n+2) 1)) ∧
     Independent n (sentence (guarded (n+2) 1)) := by
   apply independent_of_bound (by omega)
   rw [FragmentSeeds.rank_diagonal_one (n+1)]
   exact pto_le_next_row n hn
+
+/-- Uniform independence at the exact boundary, starting at A₂ for ACA₀. -/
+theorem independent_all (n : Nat) :
+    Independent n (sentence (segment (n+2) 1)) ∧
+    Independent n (sentence (guarded (n+2) 1)) := by
+  apply independent_of_bound (by omega)
+  rw [FragmentSeeds.rank_diagonal_one (n+1)]
+  exact (pto_eq_rowLimit n).le
+
+theorem a2_independent :
+    Independent 0 (sentence (segment 2 1)) ∧ Independent 0 (sentence (guarded 2 1)) :=
+  independent_all 0
+
+theorem a3_independent :
+    Independent 1 (sentence (segment 3 1)) ∧ Independent 1 (sentence (guarded 3 1)) :=
+  independent_all 1
 
 theorem a4_independent :
     Independent 2 (sentence (segment 4 1)) ∧ Independent 2 (sentence (guarded 4 1)) :=
@@ -101,6 +126,11 @@ theorem a4_guarded_provable :
     Nonempty (HilbertDerivation (theory 4) [] (sentence (guarded 4 1))) :=
   ⟨proof 4 1 (by decide)⟩
 
+#print axioms presentation_lt_pto
+#print axioms seed_type_eq_pto
+#print axioms independent_all
+#print axioms a2_independent
+#print axioms a3_independent
 #print axioms presentation_lt_next_row
 #print axioms proof
 #print axioms independent

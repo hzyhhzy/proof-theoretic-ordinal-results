@@ -21,7 +21,8 @@ import ProjectiveGraphs
 import BoundedTreeTruth
 import DiagonalLastRow
 
-/-! Two-sided bounds for the proof-theoretic ordinals and the generated BM4 row limits. -/
+/-! Exact calibration of the comprehension fragments by generated BM4 row limits.
+The main theorem is `pto_eq_rowLimit` in `Forest`. We also retain the earlier bounds. -/
 namespace BMSBounds
 
 open YesMetaZFC.Logic.FirstOrder Item1IntrinsicSevenChallenger
@@ -52,20 +53,21 @@ theorem rowLimit_le_pto (n : Nat) : rowLimit n ≤ pto n := by
     exact rowLimit_le_pto_of_finite_reflection (d+2) (by omega) (fixedReflection _ (by omega))
 
 /-- The original interval, indexed by the comprehension fragment.
-See `pto_eq_next_row` for the exact value. -/
+See `pto_eq_rowLimit` for the exact value. -/
 theorem finiteRowBounds (n : Nat) (hn : 1 ≤ n) :
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
   ⟨rowLimit_le_pto n,pto_le_next_row n hn⟩
 
 /-- The original interval, indexed by the number of rows.
-See `row_eq_previous_pto` for the exact value. -/
+See `rowLimit_succ_eq_pto` for the exact value. -/
 theorem rowLimitBounds (n : Nat) (hn : 2 ≤ n) :
     pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n := by
   have lo := pto_le_next_row (n-1) (by omega)
   rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at lo
   exact ⟨lo,rowLimit_le_pto n⟩
 
-/-- Strictness is one fragment higher. -/
+/-- A consequence of the original interval. See `rowLimit_lt_pto_all` for strictness
+at the very same fragment. -/
 theorem rowLimit_lt_next_pto (n : Nat) : rowLimit n < pto (n+1) :=
   (rowLimit_strictMono (Nat.lt_succ_self n)).trans_le (rowLimit_le_pto _)
 

@@ -1,20 +1,20 @@
 # [用 Bashicu 矩阵确定分析理解体系的证明论序数](README.md)
 
-记 $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$，即 $\Pi^1_n\text{-}\mathsf{CA}_0$ 可证良基的递归线序的序型上确界。记 $\beta_h$ 为所有至多 $h$ 行的可达 Bashicu 矩阵（BM4）的序型。主结论为
+记 $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$，即 $\Pi^1_n\text{-}\mathsf{CA}_0$ 可证良基的递归线序的序型上确界。记 $\beta_h$ 为所有至多 $h$ 行的可达 Bashicu 矩阵（BM4）的序型。取 $T_0=\mathsf{ACA}_0$，主结论为
 
 $$
-p_n=\beta_{n+1}\qquad(n\ge1).
+p_n=\beta_{n+1}\qquad(n\ge 0).
 $$
 
-[Lean 已验证等式](Forest.lean)。例如 $p_1=\beta_2<p_2=\beta_3<p_3=\beta_4$。上界控制片段中的每一份证明，下界给出一族在下一行极限中共尾的可证良序。
+[Lean 已验证等式](Forest.lean)。例如 $\varepsilon_0=p_0=\beta_1<p_1=\beta_2<p_2=\beta_3<p_3=\beta_4$。上界控制片段中的每一份证明，下界给出一族在下一行极限中共尾的可证良序。
 
-[主定理](Forest.lean) · [开放森林](FORESTS.zh-CN.md) · [模型链](RELATIVE-MODELS.zh-CN.md) · [上界](FiniteRowUpper.lean) · [英文总证明](PROOF.md)
+[主定理](Forest.lean) · [算术理解](ACA.zh-CN.md) · [第一层](FIRST.zh-CN.md) · [开放森林](FORESTS.zh-CN.md) · [模型链](RELATIVE-MODELS.zh-CN.md) · [上界](FiniteRowUpper.lean) · [英文总证明](PROOF.md)
 
 ## 原问题与 Goucher 的结果
 
 MathOverflow 上的原问题问的是 $p_2$ 是否等于 $\beta_3$，以及能否先用有限行数给出 $p_2$ 的上界。在下文的定义下，本项目证明了三行极限与 $p_2$ 相等。Rachel Hunter 证明了可达矩阵序是良序。Adam P. Goucher 用 Lean 证明了整个矩阵序的序型等于完整二阶算术 $Z_2$ 的证明论序数。Goucher 构造中的行数取决于具体证明，本项目在其构造的基础上给出了只依赖于理解层级 $n$ 的统一行数上界。[原问题](https://mathoverflow.net/q/518288) · [Hunter 的论文](https://arxiv.org/abs/2307.04606) · [Goucher 的回答](https://mathoverflow.net/a/518402) · [本项目使用的 Goucher 仓库版本](https://github.com/apgoucher/z2_eq_bm4/tree/fd800eccc0d345f9d23dddbe86781d92c0de86b0)
 
-## 上界的 Lean 证明
+## 正整数层级的上界
 
 ```lean
 import FiniteRowUpper
@@ -33,19 +33,23 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 1 ≤ n) : pto n = rowLimit (n+1) :=
-  pto_eq_next_row n hn
-
-example (h : Nat) (hh : 2 ≤ h) : rowLimit h = pto (h-1) :=
-  row_eq_previous_pto h hh
-
+example (n : Nat) : pto n = rowLimit (n+1) := pto_eq_rowLimit n
+example (h : Nat) : rowLimit (h+1) = pto h := rowLimit_succ_eq_pto h
+example : pto 0 = Ordinal.epsilon 0 := aca_eq_epsilon
+example : pto 0 = rowLimit 1 := aca_eq_one_row
 example : pto 1 = rowLimit 2 := pi11_eq_two_rows
 example : pto 2 = rowLimit 3 := pi12_eq_three_rows
 example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
-#print axioms BMSBounds.pto_eq_next_row
+#check pto_strictMono
+#check pto_eq_seedRank
+#check matrixRank_lt_pto_iff
+#check matrixRank_eq_pto_iff
+#print axioms BMSBounds.pto_eq_rowLimit
 #print axioms BMSBounds.pi12_eq_three_rows
 ~~~
+
+在 $n=0$ 时，[算术理解的证明](ACA.zh-CN.md)计算了一行对角矩阵的精确秩，通过对固定长度的链作归纳给出下界，用无穷切消和反模型构造得到上界。
 
 在 $n=1$ 时，[同时选择见证](FIRST.zh-CN.md)给出 [`first_fixedReflection`](Ramified/First.lean)。当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 在原片段的每个模型中构造固定长度的模型链。[开放森林证明](FORESTS.zh-CN.md)把物理第 0 行用作深度，把其余行看成父指针。对每个外部固定的对角宽度，分别给出带真算术条件的良序表示及证明，最后在理论外部取上确界，得到 $\beta_{n+1}\le p_n$。
 
@@ -53,7 +57,9 @@ example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
 ## 一个具体的独立命题
 
-记 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，$A_j=(0^j)(1^j)$。在这里给出的[算术表示](SeedSegment.lean)下，对 $n\ge1$，$A_{n+2}$ 以下严格初段的最小元原理[独立于 $T_n$](SeedIndependence.lean)。特别地，对 $T_2$ 可以取 $A_4=(0000)(1111)$。其有效前驱码上的序型恰为 $\beta_3$。
+记 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，$A_j=(0^j)(1^j)$。在这里给出的[算术表示](SeedSegment.lean)下，对所有 $n\ge0$，$A_{n+2}$ 以下严格初段的最小元原理[独立于 $T_n$](SeedIndependence.lean)。特别地，对 $T_2$ 可以取 $A_4=(0000)(1111)$。其有效前驱码上的序型恰为 $\beta_3$。
+
+更一般地，`matrixRank_lt_pto_iff` 证明了对任意可达矩阵 $a$，$\rho(a)<p_n$ 当且仅当其物理行数至多为 $n+1$。秩恰为 $p_n$ 的可达矩阵只有 $A_{n+2}$。这是序数的比较。对更小的序数，某个具体公式是否可证还取决于所选的表示。
 
 ~~~lean
 import Bounds
@@ -62,7 +68,11 @@ open BMSBounds
 #check Segment.seed_type
 #check Segment.a4_type
 #print Segment.Independent
-#check Segment.independent
+#check Segment.seed_type_eq_pto
+#check Segment.presentation_lt_pto
+#check Segment.independent_all
+#check Segment.a2_independent
+#check Segment.a3_independent
 #check Segment.a4_independent
 #check Segment.a4_guarded_provable
 #print axioms Segment.a4_independent
@@ -82,9 +92,10 @@ python Upper/prepare.py .lake/packages/z2_eq_bm4
 lake --wfail build
 lake env leanchecker --fresh Ramified
 lake env leanchecker --fresh Ramified.First
+lake env leanchecker --fresh ACA
 lake env leanchecker --fresh Forest
 lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds
 ```
 
-`BMSBounds.pto_eq_next_row`、`BMSBounds.finiteRowBounds`、`BMSBounds.rowLimitBounds` 和 `BMSBounds.rowLimit_lt_next_pto` 的公理报告只列出 `propext`、`Classical.choice` 和 `Quot.sound`。单独检查上界可运行 `lake --wfail build +FiniteRowUpper` 和 `lake env leanchecker --fresh FiniteRowUpper`。
+`BMSBounds.pto_eq_rowLimit`、`BMSBounds.finiteRowBounds`、`BMSBounds.rowLimitBounds` 和 `BMSBounds.rowLimit_lt_next_pto` 的公理报告只列出 `propext`、`Classical.choice` 和 `Quot.sound`。单独检查上界可运行 `lake --wfail build +FiniteRowUpper` 和 `lake env leanchecker --fresh FiniteRowUpper`。

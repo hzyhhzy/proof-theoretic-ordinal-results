@@ -1,6 +1,6 @@
 # Which fragment proves a finite BM4 row bound?
 
-The [open forest argument](FORESTS.md) now gives $\beta_h=p_{h-1}$ for $h\ge2$. [Lean theorem](Forest.lean). The notes below document earlier bounds and alternative approaches. The exact value of the supremum does not by itself decide provability for a particular arithmetic presentation of a smaller segment.
+The [open forest argument](FORESTS.md) for $h\ge2$ and the [arithmetic argument](ACA.md) for $h=1$ give [the exact result](Forest.lean) $\beta_h=p_{h-1}$ for every $h\ge1$. The notes below document earlier bounds and alternative approaches. The exact value of the supremum does not by itself decide provability for a particular arithmetic presentation of a smaller segment.
 
 Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, $p_n=|T_n|_{\rm WO}$, and let $\beta_h$ be the limit of the generated matrices with at most $h$ rows. [`rowLimit_le_pto` and `rowLimit_lt_next_pto`](Bounds.lean) give $\beta_h\le p_h$ and $\beta_h<p_{h+1}$ for every $h$. For $h\ge2$ the uniform interval is $p_{h-1}\le\beta_h\le p_h$. The proof below uses a separate guarded presentation for each width.
 
@@ -12,7 +12,7 @@ For $n\ge2$, [`fixedReflection`](Ramified.lean) supplies the fixed arithmetic te
 
 The remaining sections record independent lower-bound criteria, including the earlier route to $\beta_h\le p_{h+1}$ via constructible levels.
 
-## An unconditional positive-row instance
+## An earlier one-row bound in the first fragment
 
 For one physical row Lean proves $\beta_1\le\varepsilon_0\le p_1$, hence $\beta_1\le p_n$ for every $n\ge1$. The first inequality follows by projecting every real expansion to the one-row word, including all-zero trims, and assigning it an ordinal below $\varepsilon_0$. For the second, `OrdinalPowerLower.power` sends any $T_1$ presentation of type $\alpha$ to a $T_1$ presentation of type at least $\omega^\alpha$. The embedding uses the finite natural Cantor coefficients of ordinals below $\omega^\alpha$, encoded in the numerical β-arrays interpreted by the new comparison formula. Iterating gives `OrdinalPowerType.epsilon_le_pto_one`. This argument supplies the non-strict inequality for one physical row. [OneRowWords.lean](OneRowWords.lean) · [OneRowRank.lean](OneRowRank.lean) · [OrdinalDigits.lean](OrdinalDigits.lean) · [OrdinalPowerLower.lean](OrdinalPowerLower.lean) · [OrdinalPowerType.lean](OrdinalPowerType.lean)
 

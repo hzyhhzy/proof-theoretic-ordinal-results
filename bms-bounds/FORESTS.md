@@ -1,10 +1,12 @@
 # [Open forests and the exact finite-row calibration](FORESTS.zh-CN.md)
 
-Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, let $p_n$ be the supremum of the types of recursive linear orders provably well-ordered in $T_n$, and let $\beta_h$ be the order type of generated BM4 matrices of height at most $h$. The [main theorem](Forest.lean) gives
+Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, let $p_n$ be the supremum of the types of recursive linear orders provably well-ordered in $T_n$, and let $\beta_h$ be the order type of generated BM4 matrices of height at most $h$. For positive indices the [main theorem](Forest.lean) gives
 
 $$
                         p_n=\beta_{n+1}\qquad(n\ge 1).
 $$
+
+[The arithmetic case](ACA.md) extends the formula to $n=0$, using ordinary arithmetic induction on the number of copies and a separate upper bound. The rest of this note assumes $n\ge 1$.
 
 In particular $p_2=\beta_3=\rho((0000)(1111))$, where $\rho$ denotes the order type of the strict initial segment. The four-row seed represents the limit of the three-row matrices.
 
@@ -128,8 +130,10 @@ open BMSBounds
 
 #check next_diagonal_lt_pto
 #check pto_eq_next_row
+#check aca_eq_one_row
+#check pto_eq_rowLimit
 #check pi11_eq_two_rows
 #check pi12_eq_three_rows
 #check row_eq_previous_pto
-#print axioms pto_eq_next_row
+#print axioms pto_eq_rowLimit
 ~~~

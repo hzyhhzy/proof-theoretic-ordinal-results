@@ -1,12 +1,12 @@
 # Exact finite-row calibration of analytical comprehension
 
-Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, with set parameters. Following the Lean definition, $p_n$ is the supremum of the order types of recursive linear orders on $\mathbb N$ given by arithmetic comparison formulas for which $T_n$ has a derivation of the minimum principle. Recursiveness refers to the relation on the standard natural numbers. Write $\beta_H$ for the order type of the generated BM4 matrices with at most $H$ rows. We prove
+Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, with set parameters and $T_0=\mathsf{ACA}_0$. Following the Lean definition, $p_n$ is the supremum of the order types of recursive linear orders on $\mathbb N$ given by arithmetic comparison formulas for which $T_n$ has a derivation of the minimum principle. Recursiveness refers to the relation on the standard natural numbers. Write $\beta_H$ for the order type of the generated BM4 matrices with at most $H$ rows. We prove
 
 $$
-                   p_n=\beta_{n+1}\qquad(n\ge 1).
+                   p_n=\beta_{n+1}\qquad(n\ge 0).
 $$
 
-[`pto_eq_next_row`](Forest.lean) combines the [open forest lower bound](FORESTS.md) with the [fixed-width upper bound](FiniteRowUpper.lean). In particular $p_2=\beta_3$. The original inequalities $\beta_n\le p_n\le\beta_{n+1}$ hold for every $n\ge1$ by [`finiteRowBounds`](Bounds.lean).
+[`pto_eq_rowLimit`](Forest.lean) combines the [arithmetic case](ACA.md) with the [open forest lower bound](FORESTS.md) and the [fixed-width upper bound](FiniteRowUpper.lean) at positive levels. In particular $p_0=\varepsilon_0$, $p_1=\beta_2$ and $p_2=\beta_3$. For every $n$ we also have $\beta_n<p_n<p_{n+1}$ by strict growth of the row limits.
 
 ## Objects and sources
 
@@ -28,7 +28,9 @@ The public question explicitly asks about $p_2=\beta_3$ and a finite-row upper b
 
 ## The lower bound
 
-The [complete forest argument](FORESTS.md) treats the first physical row as an ordered forest and uses each of the $n$ tests for a remaining row. It proves $\rho(D_{n+1}(t))<p_n$ for every standard $t$. The supremum of the successors of these ranks is $\beta_{n+1}$. Its only model-theoretic input is the finite chain scheme described below. Section 2 below records the earlier, same-height application of that scheme.
+At $n=0$ we [compute the diagonal ranks](OneRowRank/Exact.lean) as the nonempty finite towers of $\omega$ starting at $1$. They are cofinal in $\varepsilon_0$. With no pointer rows an arithmetic predicate saying that appending a given forest preserves membership suffices to prove progressivity along a fixed spine. This gives [one proof for each external width](Forest/OneRow.lean), hence $\beta_1\le p_0$. See [the arithmetic case](ACA.md).
+
+For $n\ge1$ the [complete forest argument](FORESTS.md) treats the first physical row as an ordered forest and uses each of the $n$ tests for a remaining row. It proves $\rho(D_{n+1}(t))<p_n$ for every standard $t$. The supremum of the successors of these ranks is $\beta_{n+1}$. Its only model-theoretic input is the finite chain scheme described below. Section 2 below records the earlier, same-height application of that scheme.
 
 ### 1. Finite chains of coded models
 
@@ -63,7 +65,7 @@ Consequently $\rho(D_n(t))<p_n$ for each standard $t$. Taking the external supre
 
 ### Consequence for a specific BM4 initial segment
 
-For $n\ge1$ the minimum principle on the strict predecessors of $A_{n+2}$ is independent of $T_n$ in the [displayed arithmetic coding](SeedSegment.lean). On its valid codes the order is isomorphic to that segment and has type $\beta_{n+1}$. A derivation of this minimum principle would give a derivation for a [padded comparison](SeedPadding.lean) on $\mathbb N$ with a point above the entire segment. This would force $\beta_{n+1}<p_n$, contradicting the upper bound. The [formal proof of independence](SeedIndependence.lean) also rules out refutations and gives a derivation in $T_{n+2}$ for the version with the true arithmetic width guard. [Details](RELATIVE-MODELS.md#independence-at-a-seed)
+For $n\ge0$ the minimum principle on the strict predecessors of $A_{n+2}$ is independent of $T_n$ in the [displayed arithmetic coding](SeedSegment.lean). On its valid codes the order is isomorphic to that segment and has type $\beta_{n+1}$. A derivation of this minimum principle would give a derivation for a [padded comparison](SeedPadding.lean) on $\mathbb N$ with a point above the entire segment. This would force $\beta_{n+1}<p_n$, contradicting the upper bound. The [formal proof of independence](SeedIndependence.lean) also rules out refutations and gives a derivation in $T_{n+2}$ for the version with the true arithmetic width guard. [Details](RELATIVE-MODELS.md#independence-at-a-seed)
 
 ### Earlier argument via constructible levels
 
@@ -108,6 +110,8 @@ In $T_{h+1}$, after the common code is given, validity of a finite label tuple i
 One can also obtain this ordinal inequality using the primitive recursive tree of proper expansion histories starting at $D_h(t)$, terminating a history at the empty matrix. The decreasing labels prove inside the theory that this tree has no infinite path. Over $\mathsf{ACA}_0$ its Kleene–Brouwer order, with children ordered by their natural-number indices, is consequently a well-order. Externally the rank of a history ending at $B$ equals $\rho(B)$. This follows by induction from the fact that every element below $B$ is at or below one of its immediate expansions. All children precede their parent in the Kleene–Brouwer order, so the initial segment before the root has order type at least $\rho(D_h(t))$. This route only needs the lexicographic comparison with descendants externally. [Simpson, Chapter V, §1](https://doi.org/10.1017/CBO9780511581007)
 
 ## The upper bound
+
+At level zero the [infinitary refutation calculus](ACA/Calculus.lean) has an extra predicate naming a nonempty set without a least element. [Cut elimination](ACA/Elimination.lean) shows that a well-order of type at least $\varepsilon_0$ cannot refute the empty context with finite cut bound and height below $\varepsilon_0$. The absence of a uniform refutation lets us extend finite atomic diagrams to a [countermodel to the minimum principle](ACA/Countermodel.lean). Thus every $T_0$ presentation has type strictly below $\varepsilon_0$. [Detailed proof](ACA.md)
 
 Fix $n\ge1$ and put $V=n+1$. For a recursive order $R$ provably well-ordered in $T_n$, the construction has two parts. The first produces a finite program with width $V$, where width bounds the ranks of the formulas and saved definitions it can handle. The second orders the execution states of that program by BM4 matrices.
 
@@ -177,9 +181,9 @@ Taking the supremum over provable $R$ gives $p_n\le\beta_{n+1}$. The grade may v
 
 **Unconditional ordinal statements.** `Hierarchy.iSup_pto_eq_bms` gives $\sup_n p_n=\operatorname{otp}(\mathrm{BM4})$, and Goucher identifies the latter with $|Z_2|$. For each fixed $h$, `Hierarchy.exists_fragment_for_height` supplies one $N$ with $\beta_h<p_N$ and with proofs of every standard diagonal cut at that height. In the other direction, each fragment presentation lies below a finite row limit depending on the presentation. [Finite support and hierarchy](Hierarchy.lean) · [Individual row bounds](FiniteRowUpper.lean)
 
-**The one-row lower bound.** During a right-to-left scan of the depth word, visiting a node at depth $d$ gathers its pending descendants into an ordinal $a$ and places $\omega^a$ before its siblings at depth $d$. Deleting the last node decreases the rank. In a block copy the replacement term is at most a finite multiple of $\omega^a$, strictly below $\omega^{a+1}$. The common prefix preserves this comparison. For each finite diagonal all depths along its descent are bounded and the resulting rank is below $\varepsilon_0$. For the other inequality, $T_1$ proves well-ordering of the recursive comparison of finite-support coefficient vectors over any of its provable well-orders. The highest differing coefficient controls the comparison. Cantor normal form embeds $\omega^\alpha$ into the resulting order when the base has type $\alpha$. Iterating gives $\beta_1\le\varepsilon_0\le p_1\le p_2$. [One-row rank](OneRowRank.lean) · [Object-level minimum principle](OrdinalPowerLower.lean) · [Cantor normal form and iteration](OrdinalPowerType.lean)
+**Earlier one-row bound in the first fragment.** During a right-to-left scan of the depth word, visiting a node at depth $d$ gathers its pending descendants into an ordinal $a$ and places $\omega^a$ before its siblings at depth $d$. Deleting the last node decreases the rank. In a block copy the replacement term is at most a finite multiple of $\omega^a$, strictly below $\omega^{a+1}$. The common prefix preserves this comparison. For each finite diagonal all depths along its descent are bounded and the resulting rank is below $\varepsilon_0$. Independently, $T_1$ proves well-ordering of the recursive comparison of finite-support coefficient vectors over any of its provable well-orders. The highest differing coefficient controls the comparison. Cantor normal form embeds $\omega^\alpha$ into the resulting order when the base has type $\alpha$. Iterating gives $\beta_1\le\varepsilon_0\le p_1\le p_2$. [One-row rank](OneRowRank.lean) · [Object-level minimum principle](OrdinalPowerLower.lean) · [Cantor normal form and iteration](OrdinalPowerType.lean)
 
-**Exact lower bound.** [`Forest.Uniform.next_row_le`](Forest/Pullback.lean) gives the whole next row limit from fixed relative reflection. [Simultaneous search](FIRST.md) supplies the hypothesis for $n=1$ and the [ramified model construction](Ramified.lean) supplies it for $n\ge2$. [`pto_eq_next_row`](Forest.lean) has only the numerical index and its stated lower bound as arguments.
+**Exact lower bound.** [`Forest.Uniform.next_row_le`](Forest/Pullback.lean) gives the whole next row limit from fixed relative reflection. [Simultaneous search](FIRST.md) supplies the hypothesis for $n=1$ and the [ramified model construction](Ramified.lean) supplies it for $n\ge2$. [`aca_eq_one_row`](ACA.lean) covers $n=0$ by a separate argument. The [combined theorem](Forest.lean) takes just the natural number $n$. [`Segment.presentation_lt_pto`](SeedIndependence.lean) bounds the type of each individual proof strictly below $p_n$ at every level.
 
 **Earlier indexed lower bound.** [`rowLimit_le_pto`](Bounds.lean) gives $\beta_n\le p_n$ for every $n$, including the zero-row case by `rowLimit_zero_le_pto`. For $n\ge2$ its input [`fixedReflection`](Ramified.lean) follows from [`Chart.supply`](Ramified/Chart/Supply.lean). A separate route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. The main theorem avoids requiring these canonical diagrams in $T_n$. [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
 
