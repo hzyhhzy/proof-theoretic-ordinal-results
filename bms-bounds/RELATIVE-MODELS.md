@@ -1,6 +1,6 @@
 # From finite relative reflection to the same-height BM4 bound
 
-[中文](RELATIVE-MODELS.zh-CN.md) · [Bounds](Bounds.lean) · [Model-theoretic input](RelativeChains/Beta.lean) · [Full argument](PROOF.md)
+[中文](RELATIVE-MODELS.zh-CN.md) · [Bounds](Bounds.lean) · [Internal construction](Ramified.lean) · [Full argument](PROOF.md)
 
 Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$ with set parameters, $p_n=|T_n|_{\mathrm{WO}}$, and $\beta_n$ for the order type of the generated BM4 matrices of height at most $n$. For each standard $n\ge1$ we obtain
 
@@ -10,7 +10,7 @@ $$
 
 For instance $\beta_3\le p_3\le\beta_4$. Also $\beta_3<p_4$, since $\beta_3<\beta_4\le p_4$. Neither $\beta_3<p_3$ nor $p_2<\beta_3$ follows. The two endpoints in the box are consecutive **row limits**. Their ordinal difference is not being estimated.
 
-**Verification status.** The upper bound is [unconditional in Lean](FiniteRowUpper.lean). The new Lean proof of the lower bound starts from [`BetaReflection n`](RelativeChains.lean), a principle about models of the original fragment. The existence of these chains in models of the fragment is the paper input. Sections 1–5 explain the formalized reduction, including nonstandard lengths and the passage to the original ordinal `pto`. There is no change of theory or definition of the ordinal. The one-row inequality also has an [independent unconditional proof](Bounds.lean).
+**Verification status.** Both inequalities are [unconditional Lean theorems](Bounds.lean). For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the finite chains needed by the tests from the fragment axioms, including in models with nonstandard numbers. The [internal construction](#internal-construction-using-names) is given below. At $n=1$ a [separate proof](OneRowRank.lean) and [closure under ordinal exponentiation](OrdinalPowerType.lean) suffice. Sections 1–5 describe the reflection condition and the passage to the original ordinal `pto`.
 
 ## 1. The input from relative reflection
 
@@ -20,9 +20,9 @@ $$
  X\in_c A_0\in_c A_1\in_c\cdots\in_c A_{s-1}\in_c U
 $$
 
-of coded models of $\mathsf{ACA}_0$. Each $A_i$ must agree with $U$ on the fixed $\Sigma^1_r$ tests for $1\le r\le n$ with parameters in $A_i$. The parameter $X$ can be included throughout by column projection. We do not require that $U$ be correct about $M$.
+For the [condition used in the proof](RelativeChains/Finite.lean), each code contains $X$ and satisfies six arithmetic closure conditions. Each $A_i$ must agree with $U$ on the fixed tests through level $n$ with parameters in $A_i$. The tuple of earlier codes is stored inside $U$. There is no correctness requirement for $U$ relative to $M$. A stronger sufficient condition uses coded models of $\mathsf{ACA}_0$ and agreement on all ordinary $\Sigma^1_n$ formulas.
 
-This is the application of $\beta^n_0\mathsf{RFN}(s)$ in [Aguilera, Suzuki and Yokoyama, *On some subtheories of Strong Dependent Choice*, Definitions 2.4–2.9 and Corollary 2.15](https://arxiv.org/html/2411.17415v1#S2). Take $i=n$ and $e=0$ in their notation. The fixed-length assertion has the form $\forall X\exists Y$ with arithmetic matrix. To see this, combine the finitely many codes into $Y$ and replace set quantifiers in a named model by column indices. Consequently the cited $\Pi^1_2$ characterization applies to each instance separately. Equivalently, iterate their Theorem 2.7 a fixed finite number of times in strong $\Sigma^1_n$ dependent choice and use conservation for this sentence. The paper supplies the reflection theorem. The application to BM4 is the argument below.
+For context, see $\beta^n_0\mathsf{RFN}(s)$ in [Aguilera, Suzuki and Yokoyama, *On some subtheories of Strong Dependent Choice*, Definitions 2.4–2.9 and Corollary 2.15](https://arxiv.org/html/2411.17415v1#S2), with $i=n$ and $e=0$. For each fixed external length, the specific assertion about the tests is of the form $\forall X\exists Y$ with arithmetic matrix. Combine the finitely many codes into $Y$ and replace set quantifiers in a named model by column indices. This explains the relation with their characterization of $\Pi^1_2$ consequences. The direct proof below works with the fixed tests throughout.
 
 ### The exact test interface
 
@@ -51,7 +51,7 @@ There is a small distinction between the semantic parameters of the Lean interfa
 3. [`Prenex.pull`](RelativeChains/Prenex.lean) moves the arithmetic check for a uniquely specified number through an arbitrary set prefix. In particular, the number may be named by a singleton in the current existential block. Uniqueness is essential for commuting the check with a universal quantifier. [`Definable`](RelativeChains/Definable.lean) interprets the resulting formula in multiple submodels, and [`sigma`](RelativeChains/Sigma.lean) proves the bound of $n$ blocks for the tests.
 4. [`reflection_of_beta`](RelativeChains/Beta.lean) uses that bound to deduce the [concrete condition `Finite`](RelativeChains/Finite.lean) for $X,U$ and the fixed length. The tuple of models is stored in a column of $U$. When $U$ is given, [`finiteAr`](RelativeChains/Finite.lean) establishes arithmetic definability in each ambient model. Finally, [`BetaReflection.fixed` and `FixedReflection.fragment`](RelativeChains.lean) give the hypothesis used in the descent proof.
 
-The remaining premise concerns existence of the coded models. No test language, truth predicate, or BM4 order comparison is supplied as part of `BetaReflection`.
+This provides an alternative interface through `BetaReflection`. The main theorem constructs `FixedReflection` directly. It does not assert the stronger statement `BetaReflection n`.
 
 ## 2. Positive diagrams on coded models
 
@@ -115,18 +115,31 @@ This supremum is taken externally. The strict finite inequalities do not prove $
 
 ## Internal construction using names
 
-A second Lean proof approaches the model-existence step directly. For $n=d+2$, [`finite_reflection_of_supply`](Ramified.lean) derives `FixedReflection n` from [`Ramified.Supply`](Ramified/Criterion.lean). It asks for an ordered family of names relative to each real $X$. The following lemmas have no reflection assumption.
+For $n=d+2$, [`finite_reflection_of_supply`](Ramified.lean) derives `FixedReflection n` from [`Ramified.Supply`](Ramified/Criterion.lean). The argument has two parts. First we prove a selection theorem for suitable families of names. Then we construct such a family for each parameter $X$ in every model of $T_n$.
 
 - [`Search.obtainPick`, `Search.Pick.unique` and `Search.pickPi`](Ramified/Uniformization.lean) give a single-valued $\Pi^1_1$ search relation, with an auxiliary real, in every model of $T_n$. It finds a real satisfying a specified arithmetic program whenever one exists. A failed search has a canonical empty answer. In particular, this proves arithmetic selection for one program with varying parameters.
 - A limit of good finite approximations need not satisfy an arbitrary arithmetic predicate. The [observations](Ramified/Samples.lean) also record number witnesses at successful gates. [Stability](Ramified/Stability.lean) shows that a pointwise limit with those records has the requisite truth values. Existence of a least prefix of each length uses [two blocks of comprehension](Ramified/Optimal.lean), and [a second application](Ramified/Stream.lean) collects their compatible digits.
 - Given [an ordered list of names with the stated definability and closure](Ramified/Catalogue.lean), a search at level $n$ can select its first successful name. The proof of [`simultaneous`](Ramified/Collection.lean) collects the unique outputs of the preceding level, providing a single real of witnesses for the failures of earlier names. The [certificate](Ramified/Selection.lean) checks those witnesses. This is the step at which an unrestricted appeal to countable choice would change the theory.
 - [`saturated_family`](Ramified/Subdomain.lean) collects a coded family closed under the required searches, including those with nonstandard parameters. [`Catalogue.progress`](Ramified/Criterion.lean) turns an extension property of these coded families into the desired fixed-length chains.
 
-The remaining construction for this route is to supply a family satisfying `Catalogue.Adequate`, including the extension property. The proof from `BetaReflection` above remains independent of this route.
+### How the names are constructed
+
+Fix $n\ge2$ and a real $X$ of $M$. All sets of positions, comparisons and arrays used in an internal induction must be reals of $M$. A domain $A$ of reals used in describing the construction can be external. A subdomain $B\subseteq A$ is [saturated for the specified requests](Ramified/Saturation.lean) if every successful request with parameters from $B$ has a witness in $B$, with success still evaluated in $A$. Requests include pairing, projection, the arithmetic program and the positive part of a test. Induction on test depth gives agreement on parameters from $B$. This definition is restricted to the displayed requests.
+
+1. **Positions and entries.** A [frame](Ramified/Chart/Frame.lean) codes an order and a real $R(a,i)$ at every position $a$ and numerical slot $i$. The [minimum condition](Ramified/Chart/Order.lean) applies to inhabited subsets present in $M$. At $a$ the domain consists of all entries at strictly earlier positions. Tests on that domain are [arithmetic](Ramified/Chart/Local.lean), since the two indices of an entry are numbers.
+2. **Selecting predecessors.** [The operations](Ramified/Chart/Action.lean) return the first eligible position below their first argument. A numerical instruction can ask for the last predecessor, a position above a given one, a witness to a request, or a completed chain of a given length. A term starts at a root and combines three previous terms by one instruction. [Its evaluation](Ramified/Chart/Terms.lean) is obtained by comprehension of the union of supported graphs. Inserting a single consequence proves closure. [Internal induction on the term code](Ramified/Chart/Value.lean) proves determinacy. The [enumerating real](Ramified/Chart/Deck.lean) at a root lists the entries at reachable proper predecessors and uses $X$ as the default.
+3. **Preservation.** A restriction closed under the operations retains a witness to every successful request at retained arguments. Hence [saturation](Ramified/Chart/Slice.lean) gives the same tests and the same successful candidates on the retained positions. The operation that asks for a higher predecessor preserves the absence of a last predecessor. A global first candidate is itself retained, so [term evaluations agree in both directions](Ramified/Chart/Transport.lean). The enumerating real is unchanged.
+4. **The local law.** Each position stores $X$, its enumerating real, a [canonical table](Ramified/Chart/Advice.lean) of arithmetic answers and observation records, pairs of enumerated reals, and projections of answers. The law requires this for **every internal solution** of the arithmetic term recursion. A solution always exists. Its universal quantifier and the check of the recorded answers keep [validity](Ramified/Chart/Valid.lean) in $\Pi^1_1$.
+5. **Comparison and normalization.** [Comparison](Ramified/Chart/Compare.lean) uses the union of the internal back-and-forth relations on positions. At matched positions, earlier agreement gives the same enumerating real and hence the same entries by uniqueness of the answers. This proves [agreement](Ramified/Chart/Agreement.lean) by internal induction. To name $R(a,i)$, restrict to the positions reachable from $a$ and use the least term reaching each as its number. The root is numbered zero. [Normalization](Ramified/Chart/Normal.lean) also fixes padding bits. Matched normalized roots therefore have literally equal codes.
+6. **Minimizing a search.** A [name](Ramified/Chart/Name.lean) combines that code with the column number $i$. Let $D$ be the domain of values of all valid names present in $M$. To minimize a successful search, start in one witnessing frame, minimize over earlier positions and then columns, and normalize at the resulting position. Every earlier entry retained by normalization already occurred earlier in the original frame. [Comparison of roots proves uniqueness](Ramified/Chart/Spans.lean). The [minimization theorem](Ramified/Chart/Ordered.lean) only requires that the success bits for the earlier entries of each name form an internal real. No single enumeration of $D$ is used.
+7. **Successor and union.** [Adding a greatest position](Ramified/Chart/Append.lean) first uses a blank row. Its contents are invisible to its own searches. Fill it using the local law. Above a normal frame the previous root is accessible as the last predecessor, and all its terms remain available. Thus a new stage can pair any two old values and solve arithmetic requests on them. This gives [the required closure of $D$](Ramified/Chart/Closure.lean). For a coded family, identify corresponding positions using [least representatives](Ramified/Chart/Representatives.lean). To find the minimum of an inhabited internal subset of the union, choose one of its points and pull the subset back to that component. Every predecessor of the local minimum belongs to that component as well. This proves [internal well-foundedness and preservation of the laws](Ramified/Chart/Limit.lean).
+8. **Extension and iteration.** The union frame represents exactly the combined domain $A$ of the coded family. If $X\in A$, add a position. Its enumerating real belongs to $D$, contains $X$, and enumerates a subdomain $B$ saturated in $A$. [The operations also retain a completed chain of any available length](Ramified/Chart/Enumerate.lean). When the selected family is saturated in $D$, saturation composes from $B$ to $D$. Thus the new code is correct for the desired tests and can extend a chain by one. [`Chart.supply`](Ramified/Chart/Supply.lean) discharges the catalogue hypotheses. [`Progress.instanceAt`](Ramified/Stages.lean) iterates for each external length, and [`fixedReflection`](Ramified.lean) supplies the input to the column argument.
+
+There are two distinct uses of induction here. Proofs over internal order positions or term numbers use an internal set of possible counterexamples. The final choice of how many times to extend a chain is an induction in the metatheory over a standard integer.
 
 ## Checking the scope
 
-After [preparing the pinned sources](README.md#reproduce-the-upper-bound-check), run
+After [preparing the pinned sources](README.md#reproduce-the-checks), run
 
 ~~~sh
 lake --wfail build
@@ -157,7 +170,15 @@ open BMSBounds
 #check rowLimit_lt_next_pto_of_beta_chains
 #check rowLimitBounds_of_beta_chains
 #check finiteRowBounds_of_beta_chains
-#print axioms finiteRowBounds_of_beta_chains
+#check Ramified.Chart.supply
+#check fixedReflection
+#check rowLimit_le_pto
+#check finiteRowBounds
+#check rowLimitBounds
+#check rowLimit_lt_next_pto
+#print axioms fixedReflection
+#print axioms finiteRowBounds
+#print axioms rowLimitBounds
 ~~~
 
-The last line reports Lean's logical axioms. The preceding lines display the hypotheses. In particular `finiteRowBounds_of_beta_chains` is a conditional theorem even when the axiom report contains only `propext`, `Classical.choice` and `Quot.sound`.
+Inspect the theorem types as well as the list of logical axioms. The conditional theorem `finiteRowBounds_of_beta_chains` still exposes the alternative hypothesis `BetaReflection n`. The only inputs to `finiteRowBounds` are $n$ and $1\le n$. The main conclusions use `propext`, `Classical.choice` and `Quot.sound`.

@@ -1,6 +1,6 @@
 # 从有限相对反射得到同一行数的 BM4 下界
 
-[English](RELATIVE-MODELS.md) · [双侧界](Bounds.lean) · [反射前提](RelativeChains/Beta.lean) · [英文总证明](PROOF.md)
+[English](RELATIVE-MODELS.md) · [双侧界](Bounds.lean) · [内部构造](Ramified.lean) · [英文总证明](PROOF.md)
 
 记 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，允许集合参数。$p_n=|T_n|_{\mathrm{WO}}$ 是它可证良序的递归线序的序型上确界，$\beta_n$ 是至多 $n$ 行可达 BM4 矩阵的序型。对每个外部固定的 $n\ge1$，得到
 
@@ -10,7 +10,7 @@ $$
 
 例如 $\beta_3\le p_3\le\beta_4$。又因为 $\beta_3<\beta_4\le p_4$，所以 $\beta_3<p_4$。这里的“一行”指两个端点是相邻行数的极限。$\beta_3<p_3$ 和 $p_2<\beta_3$ 均未由此得出。
 
-**核验范围。** [上界](FiniteRowUpper.lean)已有无条件 Lean 定理。下界的新 Lean 证明以 [`BetaReflection n`](RelativeChains.lean) 为显式前提。由片段公理得到模型链的存在性仍引用文献。Lean 已核验从模型链到下界的推导，包括可能非标准的内部长度，以及从下降到原有 `pto` 定义的转换。一行下界另有[无条件 Lean 证明](Bounds.lean)。
+**核验范围。** [两个方向都已有无条件 Lean 证明](Bounds.lean)。当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 由片段公理构造固定测试所需的有限链，允许模型中的数非标准。具体见下文的[内部构造](#从片段公理出发的内部构造)。$n=1$ 时另用[一行下降](OneRowRank.lean)及[序数指数闭包](OrdinalPowerType.lean)。第 1 至 5 节说明反射条件和从下降到原有 `pto` 定义的推导。
 
 ## 1. 需要何种相对反射
 
@@ -20,9 +20,9 @@ $$
  X\in_c A_0\in_c A_1\in_c\cdots\in_c A_{s-1}\in_c U .
 $$
 
-要求这些模型满足 $\mathsf{ACA}_0$，而且对每个 $i<s$，$A_i$ 与 $U$ 关于取自 $A_i$ 的参数的指定 $\Sigma^1_r$ 测试一致，其中 $1\le r\le n$。投影封闭性使每个模型都包含 $X$。对 $U$ 相对于 $M$ 的正确性没有要求。
+[实际使用的条件](RelativeChains/Finite.lean)要求每个码都包含 $X$ 并满足六项算术闭包条件。对于来自 $A_i$ 的参数，$A_i$ 与 $U$ 在直至第 $n$ 层的指定测试上一致。所有先前模型码构成的元组存在于 $U$ 中。对 $U$ 相对于 $M$ 的正确性没有要求。一项较强的充分条件是这些码表示 $\mathsf{ACA}_0$ 模型，并且对所有普通的 $\Sigma^1_n$ 公式有相应的一致性。
 
-在 [Aguilera、Suzuki 和 Yokoyama，*On some subtheories of Strong Dependent Choice*，定义 2.4–2.9 及推论 2.15](https://arxiv.org/html/2411.17415v1#S2) 中，取 $i=n$、$e=0$，使用 $\beta^n_0\mathsf{RFN}(s)$。固定长度的断言有算术矩阵的 $\forall X\exists Y$ 形式。把所有模型码合成 $Y$，在已经命名的模型内把集合量词换成列号量词即可。因此可以逐个应用该文关于 $\Pi^1_2$ 后果的刻画。也可以在强 $\Sigma^1_n$ 依赖选择中使用固定有限次该文定理 2.7，再用保守性。文献提供反射结论，应用到 BM4 的推导见下文。
+相关背景见 [Aguilera、Suzuki 和 Yokoyama，*On some subtheories of Strong Dependent Choice*，定义 2.4–2.9 及推论 2.15](https://arxiv.org/html/2411.17415v1#S2) 中 $i=n$、$e=0$ 的 $\beta^n_0\mathsf{RFN}(s)$。对于每个外部固定的长度，指定测试的断言有算术矩阵的 $\forall X\exists Y$ 形式。只需把有限多个模型码合成 $Y$，在已命名的模型内把集合量词换成列号量词即可。这解释了它与该文关于 $\Pi^1_2$ 后果的刻画之间的联系。下文直接证明所需的固定测试条件。
 
 ### 与 Lean 测试定义的对应
 
@@ -51,7 +51,7 @@ Lean 中的 `ArithmeticMatrix` 和 `ArithmeticFilter` 要求对实现各输入�
 3. [`Prenex.pull`](RelativeChains/Prenex.lean) 允许把唯一指定某个数的算术条件移过任意集合量词前缀。特别地，可以在当前存在块中用单元素集合给数命名。移过全称量词时用到唯一性。[`Definable`](RelativeChains/Definable.lean) 在不同子模型中解释同一个公式，[`sigma`](RelativeChains/Sigma.lean) 证明测试至多使用 $n$ 个块。
 4. [`reflection_of_beta`](RelativeChains/Beta.lean) 用这个复杂度界推出关于 $X,U$ 和固定长度的[具体条件 `Finite`](RelativeChains/Finite.lean)。模型元组保存在 $U$ 的一列里。给出 $U$ 后，[`finiteAr`](RelativeChains/Finite.lean) 证明该关系在每个环境模型中可用算术公式表示。最后经 [`BetaReflection.fixed` 和 `FixedReflection.fragment`](RelativeChains.lean) 得到下降证明所用的前提。
 
-余下的前提是编码模型的存在性。`BetaReflection` 中没有关于测试语言、真值谓词或 BM4 序数比较的假设。
+这是使用 `BetaReflection` 的另一条路线。主定理直接构造 `FixedReflection`，没有断言更强的 `BetaReflection n`。
 
 ## 2. 直接用模型码作标签
 
@@ -113,20 +113,33 @@ $$
 
 上确界是在理论外部取的，逐个初段的严格不等式不蕴含 $\beta_n<p_n$。对更高一层的片段，[行极限的严格增长性](RowLimit.lean) 给出 $\beta_n<\beta_{n+1}\le p_{n+1}$。
 
-## 从片段公理出发的另一条路线
+## 从片段公理出发的内部构造
 
-当 $n=d+2$ 时，[`finite_reflection_of_supply`](Ramified.lean) 把 `FixedReflection n` 归约到 [`Ramified.Supply`](Ramified/Criterion.lean)。这条路线要求对每个实数参数 $X$ 构造一族有序的名称。下面的引理均不假设反射。
+当 $n=d+2$ 时，[`finite_reflection_of_supply`](Ramified.lean) 把 `FixedReflection n` 归约到 [`Ramified.Supply`](Ramified/Criterion.lean)。证明分两步。先对具有指定性质的名称族证明选择定理，再在 $T_n$ 的每个模型中，为每个实数参数 $X$ 构造这样的名称族。
 
 - [`Search.obtainPick`、`Search.Pick.unique` 和 `Search.pickPi`](Ramified/Uniformization.lean) 在每个 $T_n$ 模型中给出带辅助实数的单值 $\Pi^1_1$ 搜索关系。给定一个算术程序，只要有解就选出满足它的实数，无解时返回约定的空集。程序固定，参数可以变化。
 - 满足算术条件的一系列近似，其极限可能不满足原条件。因此还要[记录每个成功节点使用的数值见证](Ramified/Samples.lean)。[稳定性引理](Ramified/Stability.lean) 证明这些记录逐项稳定时，极限满足所需真值。对每个长度，先用[两个量词块的概括](Ramified/Optimal.lean)证明最优前缀存在，再[收集彼此相容的各位](Ramified/Stream.lean)。
 - 给定[具有指定可定义性和闭包性质的名称序列](Ramified/Catalogue.lean)，第 $n$ 层搜索可以选出第一个成功的名称。[`simultaneous`](Ramified/Collection.lean) 把低一层的唯一输出收集起来，从而能用一个实数给出先前各名称失败的见证。[证书](Ramified/Selection.lean)逐项核对这些见证。这一步若直接使用任意可数选择，就会改变所用体系。
 - [`saturated_family`](Ramified/Subdomain.lean) 构造对所需搜索封闭的编码族，允许参数非标准。[`Catalogue.progress`](Ramified/Criterion.lean) 从编码族的扩张性质推出所需的固定长度模型链。
 
-这条路线还需要构造满足 `Catalogue.Adequate` 的名称族，包括证明它的扩张性质。上面从 `BetaReflection` 出发的证明与这条路线相互独立。
+### 名称族的构造
+
+固定 $n\ge2$，取 $M$ 的一个实数 $X$。在模型内作归纳时，用来归纳的位置集、比较关系和各张表都必须由 $M$ 中的实数编码。描述构造时用到的实数域 $A$ 则可以是外部定义的。若参数来自 $B\subseteq A$ 的请求一旦在 $A$ 中成功，就能在 $B$ 中找到一个见证，且仍由 $A$ 判断成功与否，就称 $B$ 对 $A$ 中的[指定请求饱和](Ramified/Saturation.lean)。请求包括配对、取列、求解算术程序以及测试中寻找见证的步骤。对测试深度归纳可得，两个域对来自 $B$ 的参数有相同的测试结果。这里的饱和性只涉及列出的请求。
+
+1. **位置和条目。** 一张[表](Ramified/Chart/Frame.lean)编码一个序，并在每个位置 $a$、每个数值列号 $i$ 处存放实数 $R(a,i)$。[良序条件](Ramified/Chart/Order.lean)要求模型内每个非空子集都有最小元。在位置 $a$，只考虑严格更早各处的条目形成的实数域。因为两个下标都是数，这个域上的测试可以[算术地表达](Ramified/Chart/Local.lean)。
+2. **选出前驱。** [各项操作](Ramified/Chart/Action.lean)在第一个参数以下，选出最早符合要求的位置。数码可指定寻找最大前驱、某个位置以上的前驱、满足请求的见证，或具有指定长度的已完成模型链。从根出发，每次用一项操作组合三个已有的项。[求值表](Ramified/Chart/Terms.lean)由理解公理取得，把所有符合递归条件的部分图取并。加入单个推论即可证明封闭性。对项的数码作[内部归纳](Ramified/Chart/Value.lean)，得到求值的单值性。根处的[枚举实数](Ramified/Chart/Deck.lean)列出可达的严格前驱上的全部条目，缺省值取 $X$。
+3. **限制后的一致性。** 若保留的位置对各项操作封闭，则用保留下来的参数发起的成功请求，仍有一个见证被保留。因此由[饱和性](Ramified/Chart/Slice.lean)可知，保留的位置上的测试结果和候选资格不变。寻找更高前驱的操作保证原来没有最大前驱时，限制后也没有。全局最早候选本身会被保留，故[求值可双向转移](Ramified/Chart/Transport.lean)，枚举实数也保持不变。
+4. **每个位置的规则。** 每个位置存放 $X$、枚举实数、算术查询答案及其观察记录的[规范表](Ramified/Chart/Advice.lean)、枚举实数所列各项的配对以及查询答案的投影。规则要求对求值递归的**每个内部解**都满足这些等式。内部解已证存在。全称量词与对答案记录的检查使[有效性](Ramified/Chart/Valid.lean)仍然是 $\Pi^1_1$ 条件。
+5. **比较和规范化。** 取模型内所有双向匹配关系的并，来[比较位置](Ramified/Chart/Compare.lean)。对于相互对应的两个位置，若更早的对应条目均相同，则它们的枚举实数相同，再由答案唯一性得出当前位置的条目也相同。内部归纳给出[一致性](Ramified/Chart/Agreement.lean)。要给 $R(a,i)$ 编号，先限制到从 $a$ 可达的位置，再用到达每个位置的最小项码给它编号。根的编号为零。[规范化](Ramified/Chart/Normal.lean)还固定了填充位。因此，根彼此对应的规范表，其编码逐位相等。
+6. **寻找最早的解。** 一个[名称](Ramified/Chart/Name.lean)由规范表和根上的列号 $i$ 组成。设 $D$ 为模型内所有有效名称所指的实数域。从任一给出解的表出发，先按位置、再按列号找最早的解，然后在选定位置规范化。新表中排在解之前的条目在原表中也排在它之前。[比较根可证唯一性](Ramified/Chart/Spans.lean)。[最小化定理](Ramified/Chart/Ordered.lean)只要求每个名称之前各条目的成功与否能编码成一个内部实数，无需枚举整个 $D$。
+7. **后继与并。** [添加最大位置](Ramified/Chart/Append.lean)时，先把新位置的数据留空。它自己的搜索读不到这些数据，故可以在搜索后按生成规则写入。若原表已规范化，新根可以找到最大前驱，即原根，进而到达原表中的所有位置。因此能对原表中的任意两个实数配对，也能为它们求解算术请求，得到 [$D$ 所需的闭包性质](Ramified/Chart/Closure.lean)。合并一个已编码的表族时，用[最小代表](Ramified/Chart/Representatives.lean)标识彼此对应的位置。在并的一个非空内部子集中任选一点，把子集拉回该点所在的表中求最小元。这个局部最小元的所有前驱在同一张表中都有代表，因此它也是整个子集的最小元。由此得到[并的内部良基性和各位置规则](Ramified/Chart/Limit.lean)。
+8. **扩张和迭代。** 并表恰好表示该族列出的实数域 $A$。若 $X\in A$，再添一个位置。新位置上的枚举实数属于 $D$，包含 $X$，列出的子域 $B$ 对 $A$ 饱和。[各项操作还会为每个已有的链长保留一条可用的链](Ramified/Chart/Enumerate.lean)。若所选的族使得 $A$ 对 $D$ 饱和，复合即得 $B$ 对 $D$ 饱和。于是新码对指定测试正确，并能使链长增加一。[`Chart.supply`](Ramified/Chart/Supply.lean)满足了名称族所需的全部条件。[`Progress.instanceAt`](Ramified/Stages.lean)按外部固定长度迭代，最后由 [`fixedReflection`](Ramified.lean) 得到按列下降证明所需的前提。
+
+这里归纳的范围有两种。对于模型内部的位置和项码，用内部集合收集可能的反例。最后决定把模型链延长多少次时，在元理论中对标准自然数归纳。
 
 ## 复核
 
-先按[构建说明](README.zh-CN.md#复现上界核验)准备依赖，再运行
+先按[构建说明](README.zh-CN.md#复现核验)准备依赖，再运行
 
 ~~~sh
 lake --wfail build
@@ -157,7 +170,15 @@ open BMSBounds
 #check rowLimit_lt_next_pto_of_beta_chains
 #check rowLimitBounds_of_beta_chains
 #check finiteRowBounds_of_beta_chains
-#print axioms finiteRowBounds_of_beta_chains
+#check Ramified.Chart.supply
+#check fixedReflection
+#check rowLimit_le_pto
+#check finiteRowBounds
+#check rowLimitBounds
+#check rowLimit_lt_next_pto
+#print axioms fixedReflection
+#print axioms finiteRowBounds
+#print axioms rowLimitBounds
 ~~~
 
-最后一行报告逻辑公理，前几行显示定理的实际假设。即使公理列表只有 `propext`、`Classical.choice` 和 `Quot.sound`，`finiteRowBounds_of_beta_chains` 仍是带前提的定理。
+核验时同时查看定理类型和逻辑公理列表。`finiteRowBounds_of_beta_chains` 仍保留了另一条路线的前提 `BetaReflection n`。主定理 `finiteRowBounds` 的输入只有 $n$ 和 $1\le n$。所列主结论只使用 `propext`、`Classical.choice` 和 `Quot.sound`。

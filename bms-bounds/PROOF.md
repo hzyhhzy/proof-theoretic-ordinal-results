@@ -7,7 +7,7 @@ $$
                   \qquad (n\geq 1).
 $$
 
-The first open equality here is $p_2=\beta_3$. Lean proves the indexed upper bound and the one-row lower bound unconditionally. The same-height lower bound follows in Lean from finite relative reflection. Section 1 describes the model-theoretic input on paper. Section 2 describes the formalized reduction to the original ordinal. Sections 3–4 give the machine-checked upper bound. [Upper bound in Lean](FiniteRowUpper.lean) · [Lower bound in Lean](RelativeChains.lean) · [Exact verification scope](RELATIVE-MODELS.md)
+[`finiteRowBounds` and `rowLimitBounds`](Bounds.lean) are unconditional Lean theorems for the indicated positive indices. The second gives $p_{n-1}\le\beta_n\le p_n$ for $n\ge2$. In particular the question $p_2=\beta_3$ is left open. For the lower bound we construct the required fixed-length chains directly in the fragment for $n\ge2$. At $n=1$ we use the one-row estimate described in the verification section. [Upper bound](FiniteRowUpper.lean) · [Internal chain construction](Ramified.lean) · [Detailed lower bound](RELATIVE-MODELS.md)
 
 ## Objects and sources
 
@@ -31,13 +31,19 @@ The public question explicitly asks about $p_2=\beta_3$ and a finite-row upper b
 
 ### 1. Finite chains of coded models
 
-For $n\ge1$ and a fixed standard diagonal width $t+1$, work in a Henkin model of $T_n$. Choose a real $X$ coding the subset under consideration and the table of numerical word reads. Apply $\beta^n_0\mathsf{RFN}(t+2)$ to obtain
+Fix $n\ge2$ and a standard diagonal width $t+1$. Work in any Henkin model $M$ of $T_n$. Choose a real $X$ coding the subset under consideration and the table of numerical word reads. We use the following configuration, with each earlier code contained in every later one.
 
 $$
      X\in_c A_0\in_c\cdots\in_c A_{t+1}\in_c U .
 $$
 
-Here $Y\in_c A$ says that $Y$ is a column of the real $A$. Each model satisfies $\mathsf{ACA}_0$ on the same number domain. All the $A_i$ agree with $U$ on the required $\Sigma^1_n$ tests for their own parameters. The first $t+1$ labels represent the diagonal, the next one bounds them, and $U$ enumerates the available reals. This fixed-length principle is a $\Pi^1_2$ consequence of $T_n$ by [Aguilera, Suzuki and Yokoyama, §2, Corollary 2.15, with $i=n,e=0$](https://arxiv.org/html/2411.17415v1#S2). The [detailed argument](RELATIVE-MODELS.md) specifies the arithmetic tests, the coding of the universal formulas and their use in a nonstandard model. The implication from the fragment to [the Lean reflection premise](RelativeChains/Beta.lean) is the paper input. The [construction of the tests](RelativeChains/Universal.lean) and their [prenex $\Sigma^1_n$ bound](RelativeChains/Sigma.lean) are machine checked.
+Here $Y\in_c A$ means that $Y$ is a column of $A$. A code is eligible if it contains $X$ and satisfies the [finite list of arithmetic closure conditions](RelativeChains/Closure.lean). The $A_i$ and $U$ are eligible. Every $A_i$ agrees with $U$ on the specified tests through level $n$ with parameters in $A_i$. The first $t+1$ labels represent the diagonal, the next bounds them, and $U$ enumerates the available reals. The [fixed-length requirement](RelativeChains/Finite.lean) is arithmetic once the codes are given.
+
+Here is the internal construction. Use an internally wellordered set of positions, each carrying a sequence of reals. The computations at a position can ask for the first earlier place containing a requested witness. They can also ask for a completed chain of any specified internal length. Closing a root under these operations preserves the relevant tests by [downward transfer of witnesses](Ramified/Chart/Slice.lean). Name each retained position by its least term from the root. [Agreement](Ramified/Chart/Agreement.lean) and [normalization](Ramified/Chart/Normal.lean) ensure that corresponding roots have identical normalized codes. A name includes a column number at the root.
+
+These codes have a $\Pi^1_1$ validity test. Given a successful level-$n$ request, choose the first successful name. [Simultaneous certificates](Ramified/Collection.lean) witness failure at earlier entries, keeping the selected graph within $\Sigma^1_n$. Comprehension collects a coded family containing the parameter and enough witnesses for the relevant tests. [Its union](Ramified/Chart/Limit.lean) is valid because each initial segment is contained in a component. [Adjoin one position](Ramified/Chart/Append.lean) to enumerate a subdomain that preserves the tests and retains a successful chain of any available length. [Iteration for an external finite number of steps](Ramified/Criterion.lean) yields the displayed configuration. See [the construction with definitions and complexity bounds](RELATIVE-MODELS.md#internal-construction-using-names).
+
+There is also a sufficient condition using ordinary relative $\beta$-models, related to [Aguilera, Suzuki and Yokoyama, §2, Corollary 2.15](https://arxiv.org/html/2411.17415v1#S2). The [translation](RelativeChains/Beta.lean) uses the [prenex $\Sigma^1_n$ bound](RelativeChains/Sigma.lean) for the tests. The main theorem derives the required configuration by [`fixedReflection`](Ramified.lean) without any external reflection principle.
 
 ### 2. Reflection and minimality
 
@@ -58,7 +64,7 @@ Consequently $\rho(D_n(t))<p_n$ for each standard $t$. Taking the external supre
 
 The following independent argument gives the weaker endpoint $\beta_{n-1}\le p_n$ for $n\ge2$. It is retained for comparison with the canonical chart criterion in [the fragment audit](LOWER-FRAGMENT.md).
 
-Set $h=n-1$. For $h=1,2$ the calibrations above and inclusion of the comprehension theories give $\beta_h\le p_{h+1}$. In particular $\beta_2=p_1\le p_2\le p_3$ gives the $n=3$ lower bound on paper. The local Lean proof supplies the inclusions; its one-row argument is independent of the calibration, and the two-row comparison remains to be connected to the local presentations. [Analytical comprehension and the Buchholz ordinal, §1](https://arxiv.org/html/2510.14399v1#S1) · [Fragment monotonicity](Fragment.lean) Fix standard $h\ge3$. We will show, separately for each standard $t$, that $T_{h+1}$ proves well-ordering below $D_h(t)$.
+Set $h=n-1$. For $h=1,2$ the calibrations above and inclusion of the comprehension theories give $\beta_h\le p_{h+1}$. In particular $\beta_2=p_1\le p_2$ gives the two-row inequality. The unconditional Lean proof of $\beta_2\le p_2$ in `rowLimit_le_pto` uses the internal construction instead of the two-row calibration. [Analytical comprehension and the Buchholz ordinal, §1](https://arxiv.org/html/2510.14399v1#S1) · [Fragment monotonicity](Fragment.lean) Fix standard $h\ge3$. We will show, separately for each standard $t$, that $T_{h+1}$ proves well-ordering below $D_h(t)$.
 
 #### Obtaining a chain of prescribed finite length
 
@@ -168,7 +174,7 @@ Taking the supremum over provable $R$ gives $p_n\le\beta_{n+1}$. The grade may v
 
 **The one-row lower bound.** During a right-to-left scan of the depth word, visiting a node at depth $d$ gathers its pending descendants into an ordinal $a$ and places $\omega^a$ before its siblings at depth $d$. Deleting the last node decreases the rank. In a block copy the replacement term is at most a finite multiple of $\omega^a$, strictly below $\omega^{a+1}$. The common prefix preserves this comparison. For each finite diagonal all depths along its descent are bounded and the resulting rank is below $\varepsilon_0$. For the other inequality, $T_1$ proves well-ordering of the recursive comparison of finite-support coefficient vectors over any of its provable well-orders. The highest differing coefficient controls the comparison. Cantor normal form embeds $\omega^\alpha$ into the resulting order when the base has type $\alpha$. Iterating gives $\beta_1\le\varepsilon_0\le p_1\le p_2$. [One-row rank](OneRowRank.lean) · [Object-level minimum principle](OrdinalPowerLower.lean) · [Cantor normal form and iteration](OrdinalPowerType.lean)
 
-**Indexed lower bound.** `rowLimit_le_pto_of_beta_chains` gives $\beta_n\le p_n$ for $n\ge1$ with the explicit model-theoretic hypothesis in §1. A separate route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. The new reflection proof does not require these canonical charts in $T_n$. [Reflection theorem](RelativeChains.lean) · [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
+**Indexed lower bound.** [`rowLimit_le_pto`](Bounds.lean) gives $\beta_n\le p_n$ for every $n$, including the zero-row case by `rowLimit_zero_le_pto`. For $n\ge2$ its input [`fixedReflection`](Ramified.lean) follows from [`Chart.supply`](Ramified/Chart/Supply.lean). A separate route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. The main theorem avoids requiring these canonical diagrams in $T_n$. [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
 
 **Width-two extraction.** `FiniteExtraction.certify_aca` gives a width-two certificate for every $\mathsf{ACA}_0$ presentation. The same width suffices in a higher fragment if all comprehension instances used by the given proof are arithmetical. [Finite extraction](FiniteExtraction.lean) · [Induction](InductionSearch.lean) · [Root assumptions](RootSearch.lean)
 

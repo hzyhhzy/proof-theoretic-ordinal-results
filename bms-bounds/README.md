@@ -6,7 +6,14 @@ $$
 \beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
 $$
 
-The **upper bound** is unconditional in Lean for every $n\ge1$. For the **lower bound**, Lean derives $\beta_n\le p_n$ from finite relative reflection. Lean checks the translation from relative agreement on ordinary $\Sigma^1_n$ formulas to the fixed arithmetic tests used by the proof. This raises the previous lower endpoint from $\beta_{n-1}$ to $\beta_n$. The implication from the fragment axioms to reflection is currently a paper argument. At $n=1$ a separate Lean proof is unconditional. [Upper bound](FiniteRowUpper.lean) · [Two-sided theorem](Bounds.lean) · [Lower-bound proof](RELATIVE-MODELS.md) · [Full argument](PROOF.md)
+[Lean verifies both inequalities](Bounds.lean) from the definitions of the original fragments. Equivalently, $p_{n-1}\le\beta_n\le p_n$ for $n\ge2$. The bounds use adjacent indices. They leave open which endpoint, if either, is attained. For example,
+
+$$
+\beta_2\le p_2\le\beta_3\le p_3\le\beta_4\le p_4,
+\qquad \beta_3<p_4 .
+$$
+
+[The two-sided theorem](Bounds.lean) · [Lower-bound construction](RELATIVE-MODELS.md) · [Upper bound](FiniteRowUpper.lean) · [Full argument](PROOF.md)
 
 ## The original question and Goucher’s result
 
@@ -25,28 +32,41 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 
 The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ and finite Hilbert derivations of their minimum principles. It packs each block of set quantifiers into one set and compiles a derivation into a program of width $n+1$. Each program yields an order embedding below a particular matrix of height at most $n+1$. That matrix can vary with the proof. Taking the supremum over all proofs gives the non-strict upper bound. The paper explains the equivalence with the primitive recursive presentation convention in the original question. [Theory and ordinal](Fragment.lean) · [Row limits](RowLimit.lean) · [Quantifier blocks](Upper/PackedPrefix.lean) · [Program extraction](NodeAssembly.lean) · [Matrix ranking](Upper/SharedRanking.lean) · [Paper proof of the upper bound](PROOF.md#the-upper-bound)
 
-## The reflection premise for the lower bound
+## Two-sided bounds in Lean
 
 ~~~lean
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 1 ≤ n) (r : BetaReflection n) :
+example (n : Nat) (hn : 1 ≤ n) :
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
-  finiteRowBounds_of_beta_chains n hn r
+  finiteRowBounds n hn
+
+example (n : Nat) (hn : 2 ≤ n) :
+    pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n :=
+  rowLimitBounds n hn
+
+example : pto 2 ≤ rowLimit 3 ∧ rowLimit 3 ≤ pto 3 := three_row_bounds
+example (n : Nat) : rowLimit n < pto (n+1) := rowLimit_lt_next_pto n
+
+#print axioms BMSBounds.finiteRowBounds
+#print axioms BMSBounds.rowLimitBounds
 ~~~
 
-For instance $\beta_3\le p_3\le\beta_4$ and $\beta_3<\beta_4\le p_4$. Each column carries a coded model. Only boundary links into the current universe need tests of lower complexity. An arithmetic diagonal argument supplies minimality for a single predicate without assuming well-foundedness of membership between all model codes. [Model chains](RelativeChains/Beta.lean) · [Exact formula complexity](RelativeChains/Sigma.lean) · [From reflection to the original PTO](RelativeChains.lean) · [Other lower-bound approaches](LOWER-FRAGMENT.md)
+For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the fixed-length chains required by the lower bound inside each model of the fragment. It uses [a family of canonical names](Ramified/Chart/Supply.lean) and [selection at the specified level](Ramified/Collection.lean). The [column argument](ColumnDescent.lean) then handles one arbitrary standard width at a time. The final supremum is taken externally. At $n=1$ the lower bound follows from [one-row descent](OneRowRank.lean) and [ordinal exponentiation](OrdinalPowerType.lean).
 
-## Reproduce the upper-bound check
+The [detailed proof](RELATIVE-MODELS.md) distinguishes this construction from a second sufficient condition using ordinary relative $\beta$-model chains. The theorem `finiteRowBounds` has only the displayed index and positivity hypothesis. [Other lower-bound approaches](LOWER-FRAGMENT.md)
+
+## Reproduce the checks
 
 Run the following commands from this directory with Git, Python 3.9 or later, and Elan. The preparation script reads the pinned Goucher revision and verifies the generated sources against their recorded hashes. [Lean toolchain](lean-toolchain) · [Dependency revisions](lake-manifest.json) · [Preparation script](Upper/prepare.py)
 
 ```sh
 lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List Mathlib.Logic.Godel.GodelBetaFunction Mathlib.SetTheory.Ordinal.Family
 python Upper/prepare.py .lake/packages/z2_eq_bm4
-lake --wfail build +FiniteRowUpper
-lake env leanchecker --fresh FiniteRowUpper
+lake --wfail build
+lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh Bounds
 ```
 
-The axiom report for `BMSBounds.pto_le_next_row` lists `propext`, `Classical.choice`, and `Quot.sound`. To build the full project, including the checked lower-bound cases, run `lake --wfail build`. Replay the lower-bound modules with `lake env leanchecker --fresh RelativeChains`. Use `#check BMSBounds.finiteRowBounds_of_beta_chains` to see the reflection premise.
+The axiom reports for `BMSBounds.finiteRowBounds`, `BMSBounds.rowLimitBounds` and `BMSBounds.rowLimit_lt_next_pto` list `propext`, `Classical.choice` and `Quot.sound`. For the standalone upper bound, use `lake --wfail build +FiniteRowUpper` and `lake env leanchecker --fresh FiniteRowUpper`.

@@ -1,4 +1,4 @@
-import RelativeChains
+import Ramified
 import Copying
 import FiniteRowUpper
 import ArithmeticMatrix
@@ -18,7 +18,7 @@ import ProjectiveGraphs
 import BoundedTreeTruth
 import DiagonalLastRow
 
-/-! Two-sided bounds and criteria for proving the indexed lower bound. -/
+/-! Two-sided bounds for the proof-theoretic ordinals and the generated BM4 row limits. -/
 namespace BMSBounds
 
 open YesMetaZFC.Logic.FirstOrder Item1IntrinsicSevenChallenger
@@ -38,6 +38,37 @@ theorem one_row_le_pto {n : Nat} (positive : 1 ≤ n) : rowLimit 1 ≤ pto n :=
 
 theorem pi12_row_bounds : rowLimit 1 ≤ pto 2 ∧ pto 2 ≤ rowLimit 3 :=
   ⟨one_row_le_pto (by decide), pi12_le_three_rows⟩
+
+/-- The lower endpoint holds for every natural index. Level zero
+only uses the order type of the generated zero-row order. -/
+theorem rowLimit_le_pto (n : Nat) : rowLimit n ≤ pto n := by
+  match n with
+  | 0 => exact rowLimit_zero_le_pto 0
+  | 1 => exact one_row_le_pto le_rfl
+  | d+2 =>
+    exact rowLimit_le_pto_of_finite_reflection (d+2) (by omega) (fixedReflection _ (by omega))
+
+/-- The main interval, indexed by the comprehension fragment. -/
+theorem finiteRowBounds (n : Nat) (hn : 1 ≤ n) :
+    rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
+  ⟨rowLimit_le_pto n,pto_le_next_row n hn⟩
+
+/-- The main interval, indexed by the number of rows. -/
+theorem rowLimitBounds (n : Nat) (hn : 2 ≤ n) :
+    pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n := by
+  have lo := pto_le_next_row (n-1) (by omega)
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at lo
+  exact ⟨lo,rowLimit_le_pto n⟩
+
+/-- Strictness is one fragment higher. -/
+theorem rowLimit_lt_next_pto (n : Nat) : rowLimit n < pto (n+1) :=
+  (rowLimit_strictMono (Nat.lt_succ_self n)).trans_le (rowLimit_le_pto _)
+
+theorem pi12_tight_row_bounds : rowLimit 2 ≤ pto 2 ∧ pto 2 ≤ rowLimit 3 :=
+  finiteRowBounds 2 (by decide)
+
+theorem three_row_bounds : pto 2 ≤ rowLimit 3 ∧ rowLimit 3 ≤ pto 3 :=
+  rowLimitBounds 3 (by decide)
 
 /-- One-row interval, using finite relative reflection on the lower side. -/
 theorem finiteRowBounds_of_reflection (n : Nat) (hn : 1 ≤ n)
@@ -75,6 +106,12 @@ theorem finiteRowBounds_of_derivations_and_extraction (n : Nat) (hn : 2 ≤ n)
     rowLimit (n-1) ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
   ⟨lower_of_derivations covers, upper_of_extraction (by omega) extract⟩
 
+#print axioms rowLimit_le_pto
+#print axioms finiteRowBounds
+#print axioms rowLimitBounds
+#print axioms rowLimit_lt_next_pto
+#print axioms pi12_tight_row_bounds
+#print axioms three_row_bounds
 #print axioms finiteRowBounds_of_derivations_and_extraction
 #print axioms finiteRowBounds_of_reflection
 #print axioms finiteRowBounds_of_finite_reflection

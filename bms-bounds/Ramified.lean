@@ -1,9 +1,7 @@
-import Ramified.Criterion
+import Ramified.Chart.Supply
 import RelativeChains
 
-/-! A reduction of the same-height comparison to an internal construction
-of a family of names. The choice argument and the descent argument are
-both internal to models of the original fragment. -/
+/-! Construction of fixed-length relative chains in arbitrary models of the original fragment. -/
 
 namespace BMSBounds
 open YesMetaZFC.Logic FirstOrder Item1SchemaChallenge
@@ -13,6 +11,13 @@ theorem finite_reflection_of_supply (d : Nat)
       Ramified.Supply M (d+2)) : FixedReflection (d+2) :=
   fun M hm => Ramified.reflect hm le_rfl (a M hm)
 
+/-- No chain-existence or model-existence hypothesis is needed. -/
+theorem fixedReflection (n : Nat) (hn : 2 ≤ n) : FixedReflection n := by
+  obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le hn
+  rw [Nat.add_comm]
+  exact finite_reflection_of_supply d fun _ hm => Ramified.Chart.supply hm (by omega) _
+
 #print axioms finite_reflection_of_supply
+#print axioms fixedReflection
 
 end BMSBounds

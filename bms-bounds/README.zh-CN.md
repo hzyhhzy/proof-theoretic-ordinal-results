@@ -6,7 +6,14 @@ $$
 \beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
 $$
 
-**上界**已对所有 $n\ge1$ 无条件形式化。**下界**的 Lean 证明从有限相对反射推出 $\beta_n\le p_n$，把此前的下端点从 $\beta_{n-1}$ 提到 $\beta_n$。Lean 已验证如何从模型间对普通 $\Sigma^1_n$ 公式的一致性得到证明所需的各项测试。从片段公理得到模型链的步骤目前有纸面论证。$n=1$ 时另有无条件 Lean 证明。[上界](FiniteRowUpper.lean) · [双侧界](Bounds.lean) · [下界的中文证明](RELATIVE-MODELS.zh-CN.md) · [英文总证明](PROOF.md)
+[Lean 已从原片段的定义出发验证两个方向](Bounds.lean)。固定行数来看，对 $n\ge2$ 有 $p_{n-1}\le\beta_n\le p_n$。“只差一层”指端点的指标相邻。两端能否取等还要另证。例如
+
+$$
+\beta_2\le p_2\le\beta_3\le p_3\le\beta_4\le p_4,
+\qquad \beta_3<p_4 .
+$$
+
+[双侧界](Bounds.lean) · [下界的中文证明](RELATIVE-MODELS.zh-CN.md) · [上界](FiniteRowUpper.lean) · [英文总证明](PROOF.md)
 
 ## 原问题与 Goucher 的结果
 
@@ -25,28 +32,41 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 
 形式化用算术公式表示 $\mathbb N$ 上的递归线序，并要求有该序最小元原理的有限 Hilbert 推导。证明把每一块集合量词编码进一个集合，将推导编译成宽度为 $n+1$ 的程序。对每个程序，都能把原线序嵌入某个至多 $n+1$ 行的矩阵的严格初段。具体矩阵可以随证明而变。对所有证明取上确界，就得到非严格上界。英文纸面证明也解释了这个序数定义与原问题所用的原始递归表示为何等价。[体系与序数定义](Fragment.lean) · [矩阵行数极限](RowLimit.lean) · [量词块编码](Upper/PackedPrefix.lean) · [程序提取](NodeAssembly.lean) · [矩阵秩](Upper/SharedRanking.lean) · [上界的英文纸面证明](PROOF.md#the-upper-bound)
 
-## 下界的反射前提
+## 双侧界的 Lean 定理
 
 ~~~lean
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 1 ≤ n) (r : BetaReflection n) :
+example (n : Nat) (hn : 1 ≤ n) :
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
-  finiteRowBounds_of_beta_chains n hn r
+  finiteRowBounds n hn
+
+example (n : Nat) (hn : 2 ≤ n) :
+    pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n :=
+  rowLimitBounds n hn
+
+example : pto 2 ≤ rowLimit 3 ∧ rowLimit 3 ≤ pto 3 := three_row_bounds
+example (n : Nat) : rowLimit n < pto (n+1) := rowLimit_lt_next_pto n
+
+#print axioms BMSBounds.finiteRowBounds
+#print axioms BMSBounds.rowLimitBounds
 ~~~
 
-例如 $\beta_3\le p_3\le\beta_4$，且 $\beta_3<\beta_4\le p_4$。证明让每列携带一个编码模型。复制时，仅指向当前宇宙的关系需要低一层的测试。下降用算术对角论证，避免假设所有模型码之间的列关系良基。[模型链前提](RelativeChains/Beta.lean) · [量词复杂度](RelativeChains/Sigma.lean) · [从反射到原片段的 PTO](RelativeChains.lean) · [其他下界方法](LOWER-FRAGMENT.md)
+当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 在原片段的每个模型中构造下界所需的固定长度模型链。它用到了[规范名称族](Ramified/Chart/Supply.lean)和[对应层级的选择定理](Ramified/Collection.lean)。[按列下降的论证](ColumnDescent.lean)对每个外部固定的标准宽度分别成立，最后在理论外部取上确界。$n=1$ 时，下界由[一行下降](OneRowRank.lean)和[序数指数运算](OrdinalPowerType.lean)得到。
 
-## 复现上界核验
+[详细证明](RELATIVE-MODELS.zh-CN.md)也列出了另一条以相对 $\beta$ 模型链为充分条件的路线。主定理 `finiteRowBounds` 只有上述指标和正性条件。[其他下界方法](LOWER-FRAGMENT.md)
+
+## 复现核验
 
 在本目录运行以下命令，需要 Git、Python 3.9 及以上版本和 Elan。准备脚本读取锁定版本的 Goucher 源码，并按记录的哈希核对生成的文件。[Lean 版本](lean-toolchain) · [依赖版本](lake-manifest.json) · [准备脚本](Upper/prepare.py)
 
 ```sh
 lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List Mathlib.Logic.Godel.GodelBetaFunction Mathlib.SetTheory.Ordinal.Family
 python Upper/prepare.py .lake/packages/z2_eq_bm4
-lake --wfail build +FiniteRowUpper
-lake env leanchecker --fresh FiniteRowUpper
+lake --wfail build
+lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh Bounds
 ```
 
-`BMSBounds.pto_le_next_row` 的公理报告列出 `propext`、`Classical.choice` 和 `Quot.sound`。运行 `lake --wfail build` 可以构建整个项目，包括已验证的下界特例。 下界模块可用 `lake env leanchecker --fresh RelativeChains` 独立重放。用 `#check BMSBounds.finiteRowBounds_of_beta_chains` 查看反射前提。
+`BMSBounds.finiteRowBounds`、`BMSBounds.rowLimitBounds` 和 `BMSBounds.rowLimit_lt_next_pto` 的公理报告只列出 `propext`、`Classical.choice` 和 `Quot.sound`。单独检查上界可运行 `lake --wfail build +FiniteRowUpper` 和 `lake env leanchecker --fresh FiniteRowUpper`。

@@ -1,10 +1,12 @@
 # Which fragment proves a finite BM4 row bound?
 
-Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, $p_n=|T_n|$, and let $\beta_h$ be the limit of the matrices with at most $h$ rows. Lean proves that for **every standard height** $h$ there is **one finite fragment** $T_N$ with $\beta_h<p_N$. This same $T_N$ proves the minimum principle for every diagonal cut at height $h$. The theorem `BMSBounds.Hierarchy.exists_fragment_for_height` obtains $N$ from finite support of two full $Z_2$ proofs. Its statement gives no numerical bound on $N$. [Hierarchy.lean](Hierarchy.lean)
+Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, $p_n=|T_n|_{\rm WO}$, and let $\beta_h$ be the limit of the generated matrices with at most $h$ rows. [`rowLimit_le_pto` and `rowLimit_lt_next_pto`](Bounds.lean) give $\beta_h\le p_h$ and $\beta_h<p_{h+1}$ for every $h$. For $h\ge2$ the uniform interval is $p_{h-1}\le\beta_h\le p_h$. The proof below uses a separate guarded presentation for each width.
+
+An older result, `BMSBounds.Hierarchy.exists_fragment_for_height`, obtains one fragment $T_N$ proving the minimum principles for all the original unguarded diagonal cuts at height $h$, by finite support of two full $Z_2$ proofs. It does not specify $N$. The ordinal bound alone does not give a proof for a chosen presentation. [Hierarchy.lean](Hierarchy.lean)
 
 ## Same-height bound from finite relative reflection
 
-For $n\ge1$, the new target is $\beta_n\le p_n$. The theorem `finiteRowBounds_of_beta_chains` uses `BetaReflection n`. The [paper argument](RELATIVE-MODELS.md) derives this premise from the fixed-length reflection theorem of Aguilera, Suzuki and Yokoyama. The Lean proof uses that premise to obtain the positive copying rules and a minimal label for the given subset. It handles nonstandard certificate lengths and constructs guarded fragment presentations. It does not require a canonical well-ordered chart. [Reflection input](RelativeChains/Beta.lean) · [Compilation of the tests](RelativeChains/Universal.lean) · [Derivation of the lower bound](RelativeChains.lean) · [Two-sided theorem](Bounds.lean)
+For $n\ge2$, [`fixedReflection`](Ramified.lean) supplies the fixed arithmetic tests and finite chains by [constructing canonical names](Ramified/Chart/Supply.lean) in arbitrary fragment models. The [column proof](ColumnDescent.lean) uses them to obtain the positive copying rules and a minimal label for the given subset. It handles nonstandard certificate lengths. The separate theorem `finiteRowBounds_of_beta_chains` uses `BetaReflection n`, a sufficient model-theoretic premise for the same argument. [Detailed proof](RELATIVE-MODELS.md) · [Compilation of the tests](RelativeChains/Universal.lean) · [Two-sided theorem](Bounds.lean)
 
 The remaining sections record independent lower-bound criteria, including the earlier route to $\beta_h\le p_{h+1}$ via constructible levels.
 

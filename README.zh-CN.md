@@ -6,4 +6,6 @@ $$
 \beta_n\le p_n\le\beta_{n+1} .
 $$
 
-[上界](bms-bounds/FiniteRowUpper.lean)已有无条件 Lean 证明。[同一行数的下界](bms-bounds/RelativeChains.lean)已在有限相对 $\beta$ 模型链存在的前提下通过 Lean 核验，[该前提的文献依据](bms-bounds/RELATIVE-MODELS.zh-CN.md)目前在纸面上给出。一行下界另有无条件 Lean 证明。$p_2=\beta_3$ 在这里仍未解决。[定理与构建说明](bms-bounds/README.zh-CN.md)
+[两个方向均已在 Lean 中形式化](bms-bounds/Bounds.lean)。从行数看，对 $n\ge2$ 有 $p_{n-1}\le\beta_n\le p_n$。特别地，$p_2\le\beta_3\le p_3$。另有严格界 $\beta_n<p_{n+1}$。这些结论仍不能判定 $p_2=\beta_3$。
+
+[定理与构建说明](bms-bounds/README.zh-CN.md) · [下界构造](bms-bounds/RELATIVE-MODELS.zh-CN.md) · [上界](bms-bounds/FiniteRowUpper.lean)

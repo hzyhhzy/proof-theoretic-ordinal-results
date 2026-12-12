@@ -6,4 +6,6 @@ $$
 \beta_n\le p_n\le\beta_{n+1}.
 $$
 
-Lean proves the [upper bound](bms-bounds/FiniteRowUpper.lean) unconditionally and the [same-height lower bound](bms-bounds/RelativeChains.lean) from finite chains of relatively correct coded models. The [model-theoretic input](bms-bounds/RELATIVE-MODELS.md) is justified on paper. The one-row lower bound is also unconditional in Lean. The equality $p_2=\beta_3$ remains open here. [Theorems and build instructions](bms-bounds/README.md)
+[Both inequalities are formalized in Lean](bms-bounds/Bounds.lean). Equivalently, $p_{n-1}\le\beta_n\le p_n$ for $n\ge2$. Thus $p_2\le\beta_3\le p_3$. The strict bound $\beta_n<p_{n+1}$ also holds. The comparison leaves $p_2=\beta_3$ open.
+
+[Theorems and build instructions](bms-bounds/README.md) · [Construction of the lower bound](bms-bounds/RELATIVE-MODELS.md) · [Upper bound](bms-bounds/FiniteRowUpper.lean)
