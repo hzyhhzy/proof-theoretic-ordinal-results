@@ -1,3 +1,4 @@
+import Forest
 import Ramified
 import SeedIndependence
 import Copying
@@ -49,12 +50,14 @@ theorem rowLimit_le_pto (n : Nat) : rowLimit n ≤ pto n := by
   | d+2 =>
     exact rowLimit_le_pto_of_finite_reflection (d+2) (by omega) (fixedReflection _ (by omega))
 
-/-- The main interval, indexed by the comprehension fragment. -/
+/-- The original interval, indexed by the comprehension fragment.
+See `pto_eq_next_row` for the exact value. -/
 theorem finiteRowBounds (n : Nat) (hn : 1 ≤ n) :
     rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
   ⟨rowLimit_le_pto n,pto_le_next_row n hn⟩
 
-/-- The main interval, indexed by the number of rows. -/
+/-- The original interval, indexed by the number of rows.
+See `row_eq_previous_pto` for the exact value. -/
 theorem rowLimitBounds (n : Nat) (hn : 2 ≤ n) :
     pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n := by
   have lo := pto_le_next_row (n-1) (by omega)

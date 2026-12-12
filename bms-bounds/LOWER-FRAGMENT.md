@@ -1,5 +1,7 @@
 # Which fragment proves a finite BM4 row bound?
 
+The [open forest argument](FORESTS.md) now gives $\beta_h=p_{h-1}$ for $h\ge3$. [Lean theorem](Forest.lean). The notes below document earlier bounds and alternative approaches. The exact value of the supremum does not by itself decide provability for a particular arithmetic presentation of a smaller segment.
+
 Write $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, $p_n=|T_n|_{\rm WO}$, and let $\beta_h$ be the limit of the generated matrices with at most $h$ rows. [`rowLimit_le_pto` and `rowLimit_lt_next_pto`](Bounds.lean) give $\beta_h\le p_h$ and $\beta_h<p_{h+1}$ for every $h$. For $h\ge2$ the uniform interval is $p_{h-1}\le\beta_h\le p_h$. The proof below uses a separate guarded presentation for each width.
 
 An older result, `BMSBounds.Hierarchy.exists_fragment_for_height`, obtains one fragment $T_N$ proving the minimum principles for all the original unguarded diagonal cuts at height $h$, by finite support of two full $Z_2$ proofs. It does not specify $N$. The ordinal bound alone does not give a proof for a chosen presentation. [Hierarchy.lean](Hierarchy.lean)

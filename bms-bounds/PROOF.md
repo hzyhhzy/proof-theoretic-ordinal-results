@@ -1,13 +1,12 @@
-# Finite-row bounds for the proof-theoretic ordinals of analytical comprehension
+# Exact finite-row calibration of analytical comprehension
 
 Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, with set parameters. Following the Lean definition, $p_n$ is the supremum of the order types of recursive linear orders on $\mathbb N$ given by arithmetic comparison formulas for which $T_n$ has a derivation of the minimum principle. Recursiveness refers to the relation on the standard natural numbers. Write $\beta_H$ for the order type of the generated BM4 matrices with at most $H$ rows. We prove
 
 $$
-                  \beta_n\ \leq\ p_n\ \leq\ \beta_{n+1}
-                  \qquad (n\geq 1).
+                   p_n=\beta_{n+1}\qquad(n\ge 2).
 $$
 
-[`finiteRowBounds` and `rowLimitBounds`](Bounds.lean) are unconditional Lean theorems for the indicated positive indices. The second gives $p_{n-1}\le\beta_n\le p_n$ for $n\ge2$. In particular the question $p_2=\beta_3$ is left open. For the lower bound we construct the required fixed-length chains directly in the fragment for $n\ge2$. At $n=1$ we use the one-row estimate described in the verification section. [Upper bound](FiniteRowUpper.lean) · [Internal chain construction](Ramified.lean) · [Detailed lower bound](RELATIVE-MODELS.md)
+[`pto_eq_next_row`](Forest.lean) combines the [open forest lower bound](FORESTS.md) with the [fixed-width upper bound](FiniteRowUpper.lean). In particular $p_2=\beta_3$. The original inequalities $\beta_n\le p_n\le\beta_{n+1}$ hold for every $n\ge1$ by [`finiteRowBounds`](Bounds.lean).
 
 ## Objects and sources
 
@@ -28,6 +27,8 @@ The public question uses primitive recursive presentations. For these theories t
 The public question explicitly asks about $p_2=\beta_3$ and a finite-row upper bound for $p_2$. Goucher's result for the **whole** system is the Lean theorem $\mathrm{Z2BM4.z2\_eq\_bm4}$. His original Hilbert-proof compiler allows seed height to increase at modus ponens, so that theorem alone gives no $n+1$ row bound. The finite-fragment constructions below make separate use of Hunter's copying argument and Goucher's proof-to-program method. [The finite-row question](https://mathoverflow.net/q/518288) · [Goucher's explanation](https://mathoverflow.net/a/518402) · [Goucher, *The proof-theoretic ordinal of Z₂ and the Bashicu matrix system*, pinned source](https://github.com/apgoucher/z2_eq_bm4/tree/fd800eccc0d345f9d23dddbe86781d92c0de86b0)
 
 ## The lower bound
+
+The [complete forest argument](FORESTS.md) treats the first physical row as an ordered forest and uses each of the $n$ tests for a remaining row. It proves $\rho(D_{n+1}(t))<p_n$ for every standard $t$. The supremum of the successors of these ranks is $\beta_{n+1}$. Its only model-theoretic input is the finite chain scheme described below. Section 2 below records the earlier, same-height application of that scheme.
 
 ### 1. Finite chains of coded models
 
@@ -58,7 +59,7 @@ $$
 
 From any witness to $H$ one obtains a witness $b$ to $H\land\neg D$. A lower $H$-witness $c$ would satisfy $D(c)$, giving a still lower witness to $H\land\neg D$ and contradicting transitivity together with $\neg D(b)$. Hence $H$ has a minimal witness. A further step inside $P$ would contradict its minimality. This proves the rooted stopping principle, which yields the minimum principle for a recursive presentation containing the strict cut below $D_n(t)$, with a point above it. The [full proof](RELATIVE-MODELS.md) includes the arithmetic guard on the width and the use of Hilbert completeness. [Localization](ColumnDescent/Localization.lean) · [Minimality](ColumnDescent/Diagonal.lean) · [Cut and rank](FragmentLower.lean)
 
-Consequently $\rho(D_n(t))<p_n$ for each standard $t$. Taking the external supremum of the successors gives $\beta_n\le p_n$. This also gives $\beta_n<p_{n+1}$ by [strict growth of the row limits](RowLimit.lean). The strict inequality at the same index does not follow.
+Consequently $\rho(D_n(t))<p_n$ for each standard $t$. Taking the external supremum of the successors gives $\beta_n\le p_n$. This also gives $\beta_n<p_{n+1}$ by [strict growth of the row limits](RowLimit.lean). The [forest argument](FORESTS.md) strengthens this to $\beta_n<\beta_{n+1}=p_n$ for $n\ge2$.
 
 ### Consequence for a specific BM4 initial segment
 
@@ -178,7 +179,9 @@ Taking the supremum over provable $R$ gives $p_n\le\beta_{n+1}$. The grade may v
 
 **The one-row lower bound.** During a right-to-left scan of the depth word, visiting a node at depth $d$ gathers its pending descendants into an ordinal $a$ and places $\omega^a$ before its siblings at depth $d$. Deleting the last node decreases the rank. In a block copy the replacement term is at most a finite multiple of $\omega^a$, strictly below $\omega^{a+1}$. The common prefix preserves this comparison. For each finite diagonal all depths along its descent are bounded and the resulting rank is below $\varepsilon_0$. For the other inequality, $T_1$ proves well-ordering of the recursive comparison of finite-support coefficient vectors over any of its provable well-orders. The highest differing coefficient controls the comparison. Cantor normal form embeds $\omega^\alpha$ into the resulting order when the base has type $\alpha$. Iterating gives $\beta_1\le\varepsilon_0\le p_1\le p_2$. [One-row rank](OneRowRank.lean) · [Object-level minimum principle](OrdinalPowerLower.lean) · [Cantor normal form and iteration](OrdinalPowerType.lean)
 
-**Indexed lower bound.** [`rowLimit_le_pto`](Bounds.lean) gives $\beta_n\le p_n$ for every $n$, including the zero-row case by `rowLimit_zero_le_pto`. For $n\ge2$ its input [`fixedReflection`](Ramified.lean) follows from [`Chart.supply`](Ramified/Chart/Supply.lean). A separate route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. The main theorem avoids requiring these canonical diagrams in $T_n$. [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
+**Exact lower bound.** [`Forest.Uniform.next_row_le`](Forest/Pullback.lean) gives the whole next row limit from fixed relative reflection. The [model construction](Ramified.lean) supplies the hypothesis for $n\ge2$. [`pto_eq_next_row`](Forest.lean) has only the numerical index and its stated lower bound as arguments.
+
+**Earlier indexed lower bound.** [`rowLimit_le_pto`](Bounds.lean) gives $\beta_n\le p_n$ for every $n$, including the zero-row case by `rowLimit_zero_le_pto`. For $n\ge2$ its input [`fixedReflection`](Ramified.lean) follows from [`Chart.supply`](Ramified/Chart/Supply.lean). A separate route uses `finiteChartSentence h t`, a literal $\Sigma^1_2$ sentence requiring initial ranks for width $t+1$ and descent for every accepted certificate from a ranked diagram. Its full-$Z_2$ derivation works for each standard $h,t$. The main theorem avoids requiring these canonical diagrams in $T_n$. [Finite chart criterion](FragmentLower.lean) · [Fragment audit](LOWER-FRAGMENT.md)
 
 **Width-two extraction.** `FiniteExtraction.certify_aca` gives a width-two certificate for every $\mathsf{ACA}_0$ presentation. The same width suffices in a higher fragment if all comprehension instances used by the given proof are arithmetical. [Finite extraction](FiniteExtraction.lean) · [Induction](InductionSearch.lean) · [Root assumptions](RootSearch.lean)
 

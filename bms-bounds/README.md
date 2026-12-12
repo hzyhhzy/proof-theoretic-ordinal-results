@@ -1,23 +1,18 @@
-# [Finite-row Bashicu matrix bounds for analytical comprehension](README.zh-CN.md)
+# [Proof-theoretic ordinals of analytical comprehension in Bashicu matrices](README.zh-CN.md)
 
-Write $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$ for the supremum of the order types of the recursive linear orders that $\Pi^1_n\text{-}\mathsf{CA}_0$ proves well-founded. Let $\beta_h$ be the order type of all generated Bashicu matrices (BM4) with at most $h$ rows. We prove
-
-$$
-\beta_n\le p_n\le\beta_{n+1}\qquad(n\ge1).
-$$
-
-[Lean verifies both inequalities](Bounds.lean) from the definitions of the original fragments. Equivalently, $p_{n-1}\le\beta_n\le p_n$ for $n\ge2$. The bounds use adjacent indices. They leave open which endpoint, if either, is attained. For example,
+Write $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$ for the supremum of the order types of the recursive linear orders that $\Pi^1_n\text{-}\mathsf{CA}_0$ proves well-founded. Let $\beta_h$ be the order type of all generated Bashicu matrices (BM4) with at most $h$ rows. The main result is
 
 $$
-\beta_2\le p_2\le\beta_3\le p_3\le\beta_4\le p_4,
-\qquad \beta_3<p_4 .
+ p_n=\beta_{n+1}\qquad(n\ge2).
 $$
 
-[The two-sided theorem](Bounds.lean) · [Lower-bound construction](RELATIVE-MODELS.md) · [Upper bound](FiniteRowUpper.lean) · [Full argument](PROOF.md)
+[Lean verifies the equality](Forest.lean). For example, $p_2=\beta_3<p_3=\beta_4$. One direction bounds every proof in the fragment. The other gives provable well-orders reaching cofinally far into the next row limit.
+
+[Main theorem](Forest.lean) · [Open forests](FORESTS.md) · [Model chains](RELATIVE-MODELS.md) · [Upper bound](FiniteRowUpper.lean) · [Full argument](PROOF.md)
 
 ## The original question and Goucher’s result
 
-The MathOverflow question asks whether $p_2=\beta_3$ and, in particular, whether any finite number of rows bounds $p_2$. The upper bound above gives three rows. Equality remains open here. Rachel Hunter proved that the generated matrix order is well-founded. Adam P. Goucher formalized its equality with the proof-theoretic ordinal of full second-order arithmetic $Z_2$. In his construction the row bound depends on the individual proof. This project adapts his construction to obtain a bound depending only on the comprehension level $n$. [Original question](https://mathoverflow.net/q/518288) · [Hunter’s paper](https://arxiv.org/abs/2307.04606) · [Goucher’s answer](https://mathoverflow.net/a/518402) · [Goucher’s Lean repository at the revision used here](https://github.com/apgoucher/z2_eq_bm4/tree/fd800eccc0d345f9d23dddbe86781d92c0de86b0)
+The MathOverflow question asks whether $p_2=\beta_3$ and, in particular, whether any finite number of rows bounds $p_2$. The theorem gives equality with the three-row limit for the definitions below. Rachel Hunter proved that the generated matrix order is well-founded. Adam P. Goucher formalized its equality with the proof-theoretic ordinal of full second-order arithmetic $Z_2$. In his construction the row bound depends on the individual proof. This project adapts his construction to obtain a bound depending only on the comprehension level $n$. [Original question](https://mathoverflow.net/q/518288) · [Hunter’s paper](https://arxiv.org/abs/2307.04606) · [Goucher’s answer](https://mathoverflow.net/a/518402) · [Goucher’s Lean repository at the revision used here](https://github.com/apgoucher/z2_eq_bm4/tree/fd800eccc0d345f9d23dddbe86781d92c0de86b0)
 
 ## The upper bound in Lean
 
@@ -32,30 +27,28 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 
 The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ and finite Hilbert derivations of their minimum principles. It packs each block of set quantifiers into one set and compiles a derivation into a program of width $n+1$. Each program yields an order embedding below a particular matrix of height at most $n+1$. That matrix can vary with the proof. Taking the supremum over all proofs gives the non-strict upper bound. The paper explains the equivalence with the primitive recursive presentation convention in the original question. [Theory and ordinal](Fragment.lean) · [Row limits](RowLimit.lean) · [Quantifier blocks](Upper/PackedPrefix.lean) · [Program extraction](NodeAssembly.lean) · [Matrix ranking](Upper/SharedRanking.lean) · [Paper proof of the upper bound](PROOF.md#the-upper-bound)
 
-## Two-sided bounds in Lean
+## Equality in Lean
 
 ~~~lean
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 1 ≤ n) :
-    rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
-  finiteRowBounds n hn
+example (n : Nat) (hn : 2 ≤ n) : pto n = rowLimit (n+1) :=
+  pto_eq_next_row n hn
 
-example (n : Nat) (hn : 2 ≤ n) :
-    pto (n-1) ≤ rowLimit n ∧ rowLimit n ≤ pto n :=
-  rowLimitBounds n hn
+example (h : Nat) (hh : 3 ≤ h) : rowLimit h = pto (h-1) :=
+  row_eq_previous_pto h hh
 
-example : pto 2 ≤ rowLimit 3 ∧ rowLimit 3 ≤ pto 3 := three_row_bounds
-example (n : Nat) : rowLimit n < pto (n+1) := rowLimit_lt_next_pto n
+example : pto 2 = rowLimit 3 := pi12_eq_three_rows
+example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
-#print axioms BMSBounds.finiteRowBounds
-#print axioms BMSBounds.rowLimitBounds
+#print axioms BMSBounds.pto_eq_next_row
+#print axioms BMSBounds.pi12_eq_three_rows
 ~~~
 
-For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the fixed-length chains required by the lower bound inside each model of the fragment. It uses [a family of canonical names](Ramified/Chart/Supply.lean) and [selection at the specified level](Ramified/Collection.lean). The [column argument](ColumnDescent.lean) then handles one arbitrary standard width at a time. The final supremum is taken externally. At $n=1$ the lower bound follows from [one-row descent](OneRowRank.lean) and [ordinal exponentiation](OrdinalPowerType.lean).
+For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs a fixed-length chain in each model of the fragment. The [open forest proof](FORESTS.md) uses physical row zero as depth and treats the remaining rows as pointers. It derives a proof for each externally fixed diagonal width in a presentation with a true arithmetic guard. Taking the supremum externally gives $\beta_{n+1}\le p_n$.
 
-The [detailed proof](RELATIVE-MODELS.md) distinguishes this construction from a second sufficient condition using ordinary relative $\beta$-model chains. The theorem `finiteRowBounds` has only the displayed index and positivity hypothesis. [Other lower-bound approaches](LOWER-FRAGMENT.md)
+The [earlier interval](Bounds.lean) $\beta_n\le p_n\le\beta_{n+1}$ holds in Lean for all $n\ge1$. At $n=1$ its lower bound uses [one-row descent](OneRowRank.lean) and [ordinal exponentiation](OrdinalPowerType.lean). [Other approaches](LOWER-FRAGMENT.md)
 
 ## A concrete independent sentence
 
@@ -74,7 +67,7 @@ open BMSBounds
 #print axioms Segment.a4_independent
 ~~~
 
-The [padding lemma](SeedPadding.lean) converts a proof for that segment to a proof for a recursive order on all natural numbers with a point above the segment. A $T_2$ proof would therefore give $\beta_3<p_2$, contrary to the upper bound. Standard-model truth rules out a proof of the negation. This argument works even if $p_2=\beta_3$.
+The [padding lemma](SeedPadding.lean) converts a proof for that segment to a proof for a recursive order on all natural numbers with a point above the segment. A $T_2$ proof would therefore give $\beta_3<p_2$, contrary to the upper bound. Standard-model truth rules out a proof of the negation. The equality $p_2=\beta_3$ is consistent with independence because the minimum principle here concerns the entire segment.
 
 A second formula includes the true arithmetic check that the root has the displayed width. It defines the same relation in the standard model. For this guarded formula Lean also constructs a $T_4$ proof. These results leave the $T_3$ case open. [Details of the two presentations](RELATIVE-MODELS.md#independence-at-a-seed)
 
@@ -87,8 +80,9 @@ lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List M
 python Upper/prepare.py .lake/packages/z2_eq_bm4
 lake --wfail build
 lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh Forest
 lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds
 ```
 
-The axiom reports for `BMSBounds.finiteRowBounds`, `BMSBounds.rowLimitBounds` and `BMSBounds.rowLimit_lt_next_pto` list `propext`, `Classical.choice` and `Quot.sound`. For the standalone upper bound, use `lake --wfail build +FiniteRowUpper` and `lake env leanchecker --fresh FiniteRowUpper`.
+The axiom reports for `BMSBounds.pto_eq_next_row`, `BMSBounds.finiteRowBounds`, `BMSBounds.rowLimitBounds` and `BMSBounds.rowLimit_lt_next_pto` list `propext`, `Classical.choice` and `Quot.sound`. For the standalone upper bound, use `lake --wfail build +FiniteRowUpper` and `lake env leanchecker --fresh FiniteRowUpper`.

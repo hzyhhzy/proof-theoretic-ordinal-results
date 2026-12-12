@@ -8,7 +8,7 @@ $$
 \boxed{\beta_n\le p_n\le\beta_{n+1}}.
 $$
 
-For instance $\beta_3\le p_3\le\beta_4$. Also $\beta_3<p_4$, since $\beta_3<\beta_4\le p_4$. Neither $\beta_3<p_3$ nor $p_2<\beta_3$ follows. The two endpoints in the box are consecutive **row limits**. Their ordinal difference is not being estimated.
+This is the same-height argument. The [open forest proof](FORESTS.md) uses its model chains to obtain the sharper equality $p_n=\beta_{n+1}$ for $n\ge2$. In particular $p_2=\beta_3<p_3$.
 
 **Verification status.** Both inequalities are [unconditional Lean theorems](Bounds.lean). For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the finite chains needed by the tests from the fragment axioms, including in models with nonstandard numbers. The [internal construction](#internal-construction-using-names) is given below. At $n=1$ a [separate proof](OneRowRank.lean) and [closure under ordinal exponentiation](OrdinalPowerType.lean) suffice. Sections 1–5 describe the reflection condition and the passage to the original ordinal `pto`.
 
@@ -111,7 +111,7 @@ $$
  \beta_n=\sup_t\bigl(\rho(D_n(t))+1\bigr)\le p_n.
 $$
 
-This supremum is taken externally. The strict finite inequalities do not prove $\beta_n<p_n$. At the next fragment, [strict growth of the row limits](RowLimit.lean) gives $\beta_n<\beta_{n+1}\le p_{n+1}$.
+This supremum is taken externally. Strictness at the same index for $n\ge2$ follows separately from the [exact value](Forest.lean) and strict growth of row limits. At the next fragment, [strict growth of the row limits](RowLimit.lean) gives $\beta_n<\beta_{n+1}\le p_{n+1}$.
 
 ## Internal construction using names
 
@@ -151,7 +151,7 @@ The version $G_{h,t}$ includes the arithmetic conjunct `widthGuard h t` in the c
 
 Why does a proof in $T_n$ give a **strict** lower bound? The [padding equivalence](SeedPadding.lean) holds in every model of $T_n$. First place the inactive numbers belonging to the cut in numerical order, then the active strict segment, then the complement of the cut in numerical order. To find a minimal member of a given set, take the first of these three pieces that it meets. Arithmetic comprehension and the numerical least-number principle handle the two auxiliary pieces. In the active piece apply the minimum principle for $S_{h,t}$. In the reverse direction, every edge of $S_{h,t}$ is an edge of the padded relation. The standard padded order has a point above the entire strict segment, so its type is strictly greater than $\rho(D_h(t))$. For $G_{h,t}$ the guard is kept on the padded comparison, exactly as in §5.
 
-Consequently a $T_n$ proof of either sentence with $h=n+2$ and $t=1$ would imply $\beta_{n+1}<p_n$, contradicting $p_n\le\beta_{n+1}$ for $n\ge1$. Soundness in the standard model excludes a proof of either negation. This proves [`Segment.independent`](SeedIndependence.lean). It gives an explicit example for $T_2$, without a minimality claim. It does not decide equality of the ordinals or provability in the intervening fragment.
+Consequently a $T_n$ proof of either sentence with $h=n+2$ and $t=1$ would imply $\beta_{n+1}<p_n$, contradicting $p_n\le\beta_{n+1}$ for $n\ge1$. Soundness in the standard model excludes a proof of either negation. This proves [`Segment.independent`](SeedIndependence.lean). It gives an explicit example for $T_2$, without a minimality claim. The [new equality](Forest.lean) settles the ordinal comparison. Provability in the intervening fragment for these specific formulas is a separate question.
 
 ## Checking the scope
 
