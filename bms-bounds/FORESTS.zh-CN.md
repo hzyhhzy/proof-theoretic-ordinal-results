@@ -3,7 +3,7 @@
 令 $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$，令 $p_n$ 为 $T_n$ 可证良序的递归线序的序型上确界。令 $\beta_h$ 为所有至多 $h$ 行的可达 BM4 矩阵按严格展开关系排列的序型。[主定理](Forest.lean)给出
 
 $$
-                         p_n=\beta_{n+1}\qquad(n\ge 2).
+                         p_n=\beta_{n+1}\qquad(n\ge 1).
 $$
 
 特别地，$p_2=\beta_3=\rho((0000)(1111))$。这里 $\rho$ 取严格初段的序型。三行极限由四行种子表示。
@@ -97,7 +97,7 @@ $$
 
 ## 5. 最小元原理与上确界
 
-对每个外部固定的 $t$，令 $D_{n+1}(t)=A_{n+2}[t]$。它有 $t+1$ 列，深度依次为 $0,\ldots,t$。在任意 $M\models T_n$ 中，先给出集合 $X$，再用 [`fixedReflection`](Ramified.lean) 取得足够长的有限链。链中各对标签的所有测试联系均成立。从顶部的空森林开始，反复加根，得到底部哑元栈上对角种子的 $W$ 性质。哑元栈没有外部调用。故任一对森林内部步满足归纳规则的 $X$ 都包含种子码。[`Forest.run`](Forest/Seed.lean)
+对每个外部固定的 $t$，令 $D_{n+1}(t)=A_{n+2}[t]$。它有 $t+1$ 列，深度依次为 $0,\ldots,t$。在任意 $M\models T_n$ 中，先给出集合 $X$，再用 [`positive_reflection`](Forest.lean)（[第一层](FIRST.zh-CN.md)与[高层](Ramified.lean)） 取得足够长的有限链。链中各对标签的所有测试联系均成立。从顶部的空森林开始，反复加根，得到底部哑元栈上对角种子的 $W$ 性质。哑元栈没有外部调用。故任一对森林内部步满足归纳规则的 $X$ 都包含种子码。[`Forest.run`](Forest/Seed.lean)
 
 把这一点拉回矩阵。反设严格初段上的某个非空集 $P$ 没有极小元。每个成员都还有同样属于 $P$ 的严格前驱。令 $X$ 包含所有满足以下条件的森林码 $f$，即映到 $f$ 的每个有效矩阵码 $x$ 都没有属于 $P$ 的有效严格前驱。若 $y\in P$ 且 $y<x$，可先从 $x$ 作一次森林步到某个矩阵 $z$ 的像，满足 $y=z$ 或 $y<z$。后一种情形直接否定后继属于 $X$，前一种情形再取 $y$ 在 $P$ 中的前驱。故 $X$ 满足归纳规则。种子码属于 $X$，与 $P$ 在该初段有成员矛盾。[矩阵码](Forest/Image.lean) · [拉回](Forest/Pullback.lean)
 
@@ -127,6 +127,7 @@ open BMSBounds
 
 #check next_diagonal_lt_pto
 #check pto_eq_next_row
+#check pi11_eq_two_rows
 #check pi12_eq_three_rows
 #check row_eq_previous_pto
 #print axioms pto_eq_next_row

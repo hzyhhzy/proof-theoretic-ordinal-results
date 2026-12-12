@@ -3,10 +3,10 @@
 记 $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$，即 $\Pi^1_n\text{-}\mathsf{CA}_0$ 可证良基的递归线序的序型上确界。记 $\beta_h$ 为所有至多 $h$ 行的可达 Bashicu 矩阵（BM4）的序型。主结论为
 
 $$
-p_n=\beta_{n+1}\qquad(n\ge2).
+p_n=\beta_{n+1}\qquad(n\ge1).
 $$
 
-[Lean 已验证等式](Forest.lean)。例如 $p_2=\beta_3<p_3=\beta_4$。上界控制片段中的每一份证明，下界给出一族在下一行极限中共尾的可证良序。
+[Lean 已验证等式](Forest.lean)。例如 $p_1=\beta_2<p_2=\beta_3<p_3=\beta_4$。上界控制片段中的每一份证明，下界给出一族在下一行极限中共尾的可证良序。
 
 [主定理](Forest.lean) · [开放森林](FORESTS.zh-CN.md) · [模型链](RELATIVE-MODELS.zh-CN.md) · [上界](FiniteRowUpper.lean) · [英文总证明](PROOF.md)
 
@@ -33,12 +33,13 @@ example (n : Nat) (hn : 1 ≤ n) : pto n ≤ rowLimit (n + 1) :=
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 2 ≤ n) : pto n = rowLimit (n+1) :=
+example (n : Nat) (hn : 1 ≤ n) : pto n = rowLimit (n+1) :=
   pto_eq_next_row n hn
 
-example (h : Nat) (hh : 3 ≤ h) : rowLimit h = pto (h-1) :=
+example (h : Nat) (hh : 2 ≤ h) : rowLimit h = pto (h-1) :=
   row_eq_previous_pto h hh
 
+example : pto 1 = rowLimit 2 := pi11_eq_two_rows
 example : pto 2 = rowLimit 3 := pi12_eq_three_rows
 example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
@@ -46,7 +47,7 @@ example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 #print axioms BMSBounds.pi12_eq_three_rows
 ~~~
 
-当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 在原片段的每个模型中构造固定长度的模型链。[开放森林证明](FORESTS.zh-CN.md)把物理第 0 行用作深度，把其余行看成父指针。对每个外部固定的对角宽度，分别给出带真算术条件的良序表示及证明，最后在理论外部取上确界，得到 $\beta_{n+1}\le p_n$。
+在 $n=1$ 时，[同时选择见证](FIRST.zh-CN.md)给出 [`first_fixedReflection`](Ramified/First.lean)。当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 在原片段的每个模型中构造固定长度的模型链。[开放森林证明](FORESTS.zh-CN.md)把物理第 0 行用作深度，把其余行看成父指针。对每个外部固定的对角宽度，分别给出带真算术条件的良序表示及证明，最后在理论外部取上确界，得到 $\beta_{n+1}\le p_n$。
 
 [原双侧界](Bounds.lean) $\beta_n\le p_n\le\beta_{n+1}$ 对所有 $n\ge1$ 成立。其中 $n=1$ 的下界由[一行下降](OneRowRank.lean)和[序数指数运算](OrdinalPowerType.lean)得到。[其他下界方法](LOWER-FRAGMENT.md)
 
@@ -80,6 +81,7 @@ lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List M
 python Upper/prepare.py .lake/packages/z2_eq_bm4
 lake --wfail build
 lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh Ramified.First
 lake env leanchecker --fresh Forest
 lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds

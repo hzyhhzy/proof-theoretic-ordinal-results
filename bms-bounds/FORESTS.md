@@ -3,7 +3,7 @@
 Let $T_n=\Pi^1_n\text{-}\mathsf{CA}_0$, let $p_n$ be the supremum of the types of recursive linear orders provably well-ordered in $T_n$, and let $\beta_h$ be the order type of generated BM4 matrices of height at most $h$. The [main theorem](Forest.lean) gives
 
 $$
-                        p_n=\beta_{n+1}\qquad(n\ge 2).
+                        p_n=\beta_{n+1}\qquad(n\ge 1).
 $$
 
 In particular $p_2=\beta_3=\rho((0000)(1111))$, where $\rho$ denotes the order type of the strict initial segment. The four-row seed represents the limit of the three-row matrices.
@@ -98,7 +98,7 @@ Apply $W_u$ to this closed family and take the identity embedding to introduce a
 
 ## 5. Minimum principles and the supremum
 
-For each externally fixed $t$, the seed expansion $D_{n+1}(t)=A_{n+2}[t]$ has $t+1$ columns at depths $0,\ldots,t$. In any $M\models T_n$, first specify $X$, then use [`fixedReflection`](Ramified.lean) for a sufficiently long finite chain. Every pair has the required links. Starting with the empty forest at the top, apply root introduction repeatedly to obtain the diagonal word in $W$ above the dummy-only stack. There are no external calls there. Consequently any $X$ inductive for the internal word moves contains the seed word. [`Forest.run`](Forest/Seed.lean)
+For each externally fixed $t$, the seed expansion $D_{n+1}(t)=A_{n+2}[t]$ has $t+1$ columns at depths $0,\ldots,t$. In any $M\models T_n$, first specify $X$, then use [`positive_reflection`](Forest.lean) ([first level](FIRST.md), [higher levels](Ramified.lean)) for a sufficiently long finite chain. Every pair has the required links. Starting with the empty forest at the top, apply root introduction repeatedly to obtain the diagonal word in $W$ above the dummy-only stack. There are no external calls there. Consequently any $X$ inductive for the internal word moves contains the seed word. [`Forest.run`](Forest/Seed.lean)
 
 To pull this back, suppose a nonempty set $P$ has no minimum in the strict segment presentation. Every member has a strict predecessor in $P$. Let $X$ consist of the words $f$ such that every active matrix code $x$ mapping to $f$ has no active strict predecessor in $P$. If $y\in P$ and $y<x$, one move from the word of $x$ reaches the word of some $z$ with $y=z$ or $y<z$. The latter case immediately excludes the successor from $X$. In the former case use a predecessor of $y$ in $P$. Thus $X$ is inductive. Membership of the seed word in $X$ contradicts the existence of members of $P$ in the segment. [Matrix codes](Forest/Image.lean) · [Pullback](Forest/Pullback.lean)
 
@@ -128,6 +128,7 @@ open BMSBounds
 
 #check next_diagonal_lt_pto
 #check pto_eq_next_row
+#check pi11_eq_two_rows
 #check pi12_eq_three_rows
 #check row_eq_previous_pto
 #print axioms pto_eq_next_row

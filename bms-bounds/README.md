@@ -3,10 +3,10 @@
 Write $p_n=|\Pi^1_n\text{-}\mathsf{CA}_0|_{\mathrm{WO}}$ for the supremum of the order types of the recursive linear orders that $\Pi^1_n\text{-}\mathsf{CA}_0$ proves well-founded. Let $\beta_h$ be the order type of all generated Bashicu matrices (BM4) with at most $h$ rows. The main result is
 
 $$
- p_n=\beta_{n+1}\qquad(n\ge2).
+ p_n=\beta_{n+1}\qquad(n\ge1).
 $$
 
-[Lean verifies the equality](Forest.lean). For example, $p_2=\beta_3<p_3=\beta_4$. One direction bounds every proof in the fragment. The other gives provable well-orders reaching cofinally far into the next row limit.
+[Lean verifies the equality](Forest.lean). For example, $p_1=\beta_2<p_2=\beta_3<p_3=\beta_4$. One direction bounds every proof in the fragment. The other gives provable well-orders reaching cofinally far into the next row limit.
 
 [Main theorem](Forest.lean) · [Open forests](FORESTS.md) · [Model chains](RELATIVE-MODELS.md) · [Upper bound](FiniteRowUpper.lean) · [Full argument](PROOF.md)
 
@@ -33,12 +33,13 @@ The formalization uses arithmetic formulas for recursive orders on $\mathbb N$ a
 import Bounds
 open BMSBounds
 
-example (n : Nat) (hn : 2 ≤ n) : pto n = rowLimit (n+1) :=
+example (n : Nat) (hn : 1 ≤ n) : pto n = rowLimit (n+1) :=
   pto_eq_next_row n hn
 
-example (h : Nat) (hh : 3 ≤ h) : rowLimit h = pto (h-1) :=
+example (h : Nat) (hh : 2 ≤ h) : rowLimit h = pto (h-1) :=
   row_eq_previous_pto h hh
 
+example : pto 1 = rowLimit 2 := pi11_eq_two_rows
 example : pto 2 = rowLimit 3 := pi12_eq_three_rows
 example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 
@@ -46,7 +47,7 @@ example : pto 3 = rowLimit 4 := pi13_eq_four_rows
 #print axioms BMSBounds.pi12_eq_three_rows
 ~~~
 
-For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs a fixed-length chain in each model of the fragment. The [open forest proof](FORESTS.md) uses physical row zero as depth and treats the remaining rows as pointers. It derives a proof for each externally fixed diagonal width in a presentation with a true arithmetic guard. Taking the supremum externally gives $\beta_{n+1}\le p_n$.
+For $n=1$, [simultaneous search](FIRST.md) gives [`first_fixedReflection`](Ramified/First.lean). For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs a fixed-length chain in each model of the fragment. The [open forest proof](FORESTS.md) uses physical row zero as depth and treats the remaining rows as pointers. It derives a proof for each externally fixed diagonal width in a presentation with a true arithmetic guard. Taking the supremum externally gives $\beta_{n+1}\le p_n$.
 
 The [earlier interval](Bounds.lean) $\beta_n\le p_n\le\beta_{n+1}$ holds in Lean for all $n\ge1$. At $n=1$ its lower bound uses [one-row descent](OneRowRank.lean) and [ordinal exponentiation](OrdinalPowerType.lean). [Other approaches](LOWER-FRAGMENT.md)
 
@@ -80,6 +81,7 @@ lake exe cache get Mathlib.Computability.RE Mathlib.Computability.Primrec.List M
 python Upper/prepare.py .lake/packages/z2_eq_bm4
 lake --wfail build
 lake env leanchecker --fresh Ramified
+lake env leanchecker --fresh Ramified.First
 lake env leanchecker --fresh Forest
 lake env leanchecker --fresh SeedIndependence
 lake env leanchecker --fresh Bounds

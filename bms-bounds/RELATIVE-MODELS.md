@@ -8,9 +8,9 @@ $$
 \boxed{\beta_n\le p_n\le\beta_{n+1}}.
 $$
 
-This is the same-height argument. The [open forest proof](FORESTS.md) uses its model chains to obtain the sharper equality $p_n=\beta_{n+1}$ for $n\ge2$. In particular $p_2=\beta_3<p_3$.
+This is the same-height argument. The [open forest proof](FORESTS.md) uses its model chains to obtain the sharper equality $p_n=\beta_{n+1}$ for $n\ge1$. In particular $p_2=\beta_3<p_3$.
 
-**Verification status.** Both inequalities are [unconditional Lean theorems](Bounds.lean). For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the finite chains needed by the tests from the fragment axioms, including in models with nonstandard numbers. The [internal construction](#internal-construction-using-names) is given below. At $n=1$ a [separate proof](OneRowRank.lean) and [closure under ordinal exponentiation](OrdinalPowerType.lean) suffice. Sections 1–5 describe the reflection condition and the passage to the original ordinal `pto`.
+**Verification status.** Both inequalities are [unconditional Lean theorems](Bounds.lean). For $n\ge2$, [`fixedReflection`](Ramified.lean) constructs the finite chains needed by the tests from the fragment axioms, including in models with nonstandard numbers. The [internal construction](#internal-construction-using-names) is given below. At $n=1$ [simultaneous search](FIRST.md) supplies the same chain condition. For the earlier same-height bound a [separate proof](OneRowRank.lean) and [closure under ordinal exponentiation](OrdinalPowerType.lean) suffice. Sections 1–5 describe the reflection condition and the passage to the original ordinal `pto`.
 
 ## 1. The input from relative reflection
 
@@ -111,7 +111,7 @@ $$
  \beta_n=\sup_t\bigl(\rho(D_n(t))+1\bigr)\le p_n.
 $$
 
-This supremum is taken externally. Strictness at the same index for $n\ge2$ follows separately from the [exact value](Forest.lean) and strict growth of row limits. At the next fragment, [strict growth of the row limits](RowLimit.lean) gives $\beta_n<\beta_{n+1}\le p_{n+1}$.
+This supremum is taken externally. Strictness at the same index for $n\ge1$ follows separately from the [exact value](Forest.lean) and strict growth of row limits. At the next fragment, [strict growth of the row limits](RowLimit.lean) gives $\beta_n<\beta_{n+1}\le p_{n+1}$.
 
 ## Internal construction using names
 

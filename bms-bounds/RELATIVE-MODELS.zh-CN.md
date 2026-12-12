@@ -8,9 +8,9 @@ $$
 \boxed{\beta_n\le p_n\le\beta_{n+1}} .
 $$
 
-这是同一行数的论证。新的[开放森林证明](FORESTS.zh-CN.md)沿用这里的模型链，对 $n\ge2$ 得到更强的等式 $p_n=\beta_{n+1}$。特别地，$p_2=\beta_3<p_3$。
+这是同一行数的论证。新的[开放森林证明](FORESTS.zh-CN.md)沿用这里的模型链，对 $n\ge1$ 得到更强的等式 $p_n=\beta_{n+1}$。特别地，$p_2=\beta_3<p_3$。
 
-**核验范围。** [两个方向都已有无条件 Lean 证明](Bounds.lean)。当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 由片段公理构造固定测试所需的有限链，允许模型中的数非标准。具体见下文的[内部构造](#从片段公理出发的内部构造)。$n=1$ 时另用[一行下降](OneRowRank.lean)及[序数指数闭包](OrdinalPowerType.lean)。第 1 至 5 节说明反射条件和从下降到原有 `pto` 定义的推导。
+**核验范围。** [两个方向都已有无条件 Lean 证明](Bounds.lean)。当 $n\ge2$ 时，[`fixedReflection`](Ramified.lean) 由片段公理构造固定测试所需的有限链，允许模型中的数非标准。具体见下文的[内部构造](#从片段公理出发的内部构造)。$n=1$ 时，[同时选择见证](FIRST.zh-CN.md)也给出所需的链。原来的同一行数下界另用[一行下降](OneRowRank.lean)及[序数指数闭包](OrdinalPowerType.lean)。第 1 至 5 节说明反射条件和从下降到原有 `pto` 定义的推导。
 
 ## 1. 需要何种相对反射
 
@@ -111,7 +111,7 @@ $$
  \beta_n=\sup_t\bigl(\rho(D_n(t))+1\bigr)\le p_n .
 $$
 
-上确界是在理论外部取的。对 $n\ge2$，由[精确等式](Forest.lean)和行极限严格增长另得 $\beta_n<p_n$。对更高一层的片段，[行极限的严格增长性](RowLimit.lean) 给出 $\beta_n<\beta_{n+1}\le p_{n+1}$。
+上确界是在理论外部取的。对 $n\ge1$，由[精确等式](Forest.lean)和行极限严格增长另得 $\beta_n<p_n$。对更高一层的片段，[行极限的严格增长性](RowLimit.lean) 给出 $\beta_n<\beta_{n+1}\le p_{n+1}$。
 
 ## 从片段公理出发的内部构造
 
