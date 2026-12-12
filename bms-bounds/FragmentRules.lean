@@ -61,7 +61,7 @@ theorem ruleSound (hM : Theory.Models M (theory (n+1))) (facts : Facts M) (st : 
     obtain ⟨u,v,xu,yv,f⟩ := knownFact xy
     obtain ⟨v',w,yv',zw,g⟩ := knownFact yz
     obtain rfl := FragmentRuntime.unique st hM facts yv yv'
-    refine .inl ⟨_,_,_,rfl,u,w,xu,zw,st.wo.trans f.1 g.1,?_⟩
+    refine .inl ⟨_,_,_,rfl,u,w,xu,zw,st.trans f.1 g.1,?_⟩
     rcases f.2 with ord | ⟨k,rfl,row⟩
     · exact .inl ord
     · exact .inr ⟨k,rfl,st.positive.transitive f.1.2.1 g.1.2.1 row (rowOf st hM g)⟩

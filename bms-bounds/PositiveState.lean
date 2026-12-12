@@ -38,7 +38,7 @@ structure PositiveState (M : Structure.{0,0,0,0} sig) where
   bits : Num M
   f : Num M
   b : Num M
-  wo : OrdinalChart.IsWellOrder W
+  trans : ∀ {x y z}, W.lt x y → W.lt y z → W.lt x z
   positive : PositiveRows W E
   rep : CertificateRank.Rep W E h w bits f b
   fixed : ∀ x y, column D x y ↔ CertificateValuation.Raw W E w f b x y D
@@ -48,7 +48,7 @@ namespace PositiveState
 /-- A canonical state forgets its row recursion while preserving all
 quantities and its numerical valuation literally. -/
 def ofCanonical (st : CertificateRuntime.State M) : PositiveState M :=
-  ⟨st.W,st.E,st.D,st.h,st.w,st.bits,st.f,st.b,st.wo,PositiveRows.ofCanonical st.wo st.ord st.rows,st.rep,st.fixed⟩
+  ⟨st.W,st.E,st.D,st.h,st.w,st.bits,st.f,st.b,st.wo.trans,PositiveRows.ofCanonical st.wo st.ord st.rows,st.rep,st.fixed⟩
 
 instance : Coe (CertificateRuntime.State M) (PositiveState M) := ⟨ofCanonical⟩
 

@@ -155,6 +155,13 @@ private theorem interval {a b c d : Num M} (sm : below (add a b) (add c d)) :
     rw [asu h, az h, ms h, asu h]
   exact ltLe h (leLt h lower gap) (leTrans h (monoMul h atMost atMost) ⟨c,rfl⟩)
 
+theorem pair_below {a b c d : Num M} (ac : below a c) (bd : below b d) :
+    below (pair a b) (pair c d) := by
+  obtain ⟨x,rfl⟩ := ac
+  obtain ⟨y,rfl⟩ := bd
+  apply interval h
+  exact leLt h (monoAdd h ⟨succ x,rfl⟩ ⟨zero M,az h b⟩) ⟨y,assoc h _ _ _⟩
+
 theorem injective {a b c d : Num M} (eq : pair a b = pair c d) : a = c ∧ b = d := by
   rcases below_trichotomy h (add a b) (add c d) with lt | same | gt
   · exact (below_irrefl h _ (eq ▸ interval h lt)).elim

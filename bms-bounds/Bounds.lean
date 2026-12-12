@@ -1,3 +1,4 @@
+import ColumnDescent
 import Copying
 import FiniteRowUpper
 import ArithmeticMatrix
@@ -38,6 +39,12 @@ theorem one_row_le_pto {n : Nat} (positive : 1 ≤ n) : rowLimit 1 ≤ pto n :=
 theorem pi12_row_bounds : rowLimit 1 ≤ pto 2 ∧ pto 2 ≤ rowLimit 3 :=
   ⟨one_row_le_pto (by decide), pi12_le_three_rows⟩
 
+/-- One-row interval, using finite relative reflection on the lower side. -/
+theorem finiteRowBounds_of_reflection (n : Nat) (hn : 1 ≤ n)
+    (refl : ColumnDescent.FragmentReflection n) :
+    rowLimit n ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
+  ⟨rowLimit_le_pto_of_reflection n hn refl, pto_le_next_row n hn⟩
+
 theorem finiteRowBounds_of_charts (n : Nat) (hn : 2 ≤ n)
     (charts : ∀ t, Nonempty (HilbertDerivation (theory n) [] (finiteChartSentence (n-1) t))) :
     rowLimit (n-1) ≤ pto n ∧ pto n ≤ rowLimit (n+1) :=
@@ -51,6 +58,7 @@ theorem finiteRowBounds_of_derivations_and_extraction (n : Nat) (hn : 2 ≤ n)
   ⟨lower_of_derivations covers, upper_of_extraction (by omega) extract⟩
 
 #print axioms finiteRowBounds_of_derivations_and_extraction
+#print axioms finiteRowBounds_of_reflection
 #print axioms pi12_row_bounds
 #print axioms finiteRowBounds_of_charts
 #print axioms ArithmeticMatrix.compile_correct

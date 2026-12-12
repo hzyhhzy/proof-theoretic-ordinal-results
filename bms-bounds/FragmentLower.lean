@@ -258,14 +258,32 @@ private def attainedFormula : OpenFormula sig [N,S,S] :=
   .existsE N (.conj (mm (bv .here) (.fvar (.there .here)))
     (columnAt (.fvar (.there (.there .here))) (bv .here) (fv .here)))
 
-/-- One initial bound at the given root suffices. The representing real may
-assign multiple bounds to a state, and no totality on arbitrary codes or
-path-length induction is used. -/
-theorem pathMinimumFromRoot {M : Structure.{0,0,0,0} sig} {n}
-    (hM : Theory.Models M (theory n)) (edge : Binary) (ar : Arithmetic (asPath edge))
+/-- A pointed minimum principle for a single edge. No chart is required
+until a set containing the root has been supplied. -/
+def StopsAt {M : Structure.{0,0,0,0} sig} (edge : Binary) (root : Num M) : Prop :=
+  ∀ Q : Real M, member root Q → ∃ x, member x Q ∧ ∀ z, Rel edge z x → ¬member z Q
+
+theorem stopsAt_of_wellOrder {M : Structure.{0,0,0,0} sig} {n}
+    (hM : Theory.Models M (theory n)) (edge : Binary)
     (W : Code M) (wo : IsWellOrder W) (G : Real M)
-    (drop : DiagramRanking.Decreases W (Rel edge) G) (P : Real M) (root : Num M)
-    (start : ∃ a, member a W.field ∧ column G root a)
+    (drop : DiagramRanking.Decreases W (Rel edge) G) (root : Num M)
+    (start : ∃ a, member a W.field ∧ column G root a) : StopsAt edge root := by
+  intro Q rootQ
+  obtain ⟨a,af,ra⟩ := start
+  have attAr : ArithMatrix attainedFormula := ⟨rfl,trivial,trivial⟩
+  obtain ⟨A,hA⟩ := DiagramColumns.comprehension_read _ (hM _ (.comprehension _ (.matrix attAr)))
+    (((Env.empty (M := M)).pushFree (sort := S) G).pushFree (sort := S) Q)
+  have attained b : member b A ↔ ∃ x, member x Q ∧ column G x b := hA b
+  obtain ⟨b,bf,hit,least⟩ := wo.minimum A ⟨a,af,(attained a).mpr ⟨root,rootQ,ra⟩⟩
+  obtain ⟨x,xq,xb⟩ := (attained b).mp hit
+  refine ⟨x,xq,?_⟩
+  intro z zx zq
+  obtain ⟨d,db,zd⟩ := drop x b bf xb z zx
+  exact least d db ((attained d).mpr ⟨z,zq,zd⟩)
+
+theorem pathMinimumOfStops {M : Structure.{0,0,0,0} sig} {n}
+    (hM : Theory.Models M (theory n)) (edge : Binary) (ar : Arithmetic (asPath edge))
+    (P : Real M) (root : Num M) (stop : StopsAt edge root)
     (belowRoot : ∃ y, member y P ∧ (y=root ∨ DiagramRanking.Path (Rel edge) y root)) :
     ∃ x, member x P ∧ ∀ y, DiagramRanking.Path (Rel edge) y x → ¬member y P := by
   have aboveAr : ArithMatrix (aboveFormula (asPath edge)) :=
@@ -276,25 +294,30 @@ theorem pathMinimumFromRoot {M : Structure.{0,0,0,0} sig} {n}
     apply (hQ x).trans
     simp only [aboveFormula,Formula.satisfies,at₂_read,pathReading]
     rfl
-  obtain ⟨a,af,ra⟩ := start
   obtain ⟨y,yp,ry⟩ := belowRoot
   have rootQ : member root Q := (above root).mpr (ry.elim (fun eq => .inl (eq ▸ yp))
     (fun path => .inr ⟨y,yp,path⟩))
-  have attAr : ArithMatrix attainedFormula := ⟨rfl,trivial,trivial⟩
-  obtain ⟨A,hA⟩ := DiagramColumns.comprehension_read _ (hM _ (.comprehension _ (.matrix attAr)))
-    (((Env.empty (M := M)).pushFree (sort := S) G).pushFree (sort := S) Q)
-  have attained b : member b A ↔ ∃ x, member x Q ∧ column G x b := hA b
-  obtain ⟨b,bf,hit,least⟩ := wo.minimum A ⟨a,af,(attained a).mpr ⟨root,rootQ,ra⟩⟩
-  obtain ⟨x,xq,xb⟩ := (attained b).mp hit
+  obtain ⟨x,xq,frontier⟩ := stop Q rootQ
   have front (u : Num M) (path : DiagramRanking.Path (Rel edge) u x) (up : member u P) : False := by
     obtain ⟨z,uz,zx⟩ := fragmentPeel hM path
     have zq := (above z).mpr (uz.elim (fun eq => .inl (eq ▸ up)) (fun p => .inr ⟨u,up,p⟩))
-    obtain ⟨d,db,zd⟩ := drop x b bf xb z zx
-    exact least d db ((attained d).mpr ⟨z,zq,zd⟩)
+    exact frontier z zx zq
   refine ⟨x,?_,front⟩
   rcases (above x).mp xq with xp | ⟨u,up,path⟩
   · exact xp
   · exact (front u path up).elim
+
+/-- One initial bound at the given root suffices. The representing real may
+assign multiple bounds to a state, and no totality on arbitrary codes or
+path-length induction is used. -/
+theorem pathMinimumFromRoot {M : Structure.{0,0,0,0} sig} {n}
+    (hM : Theory.Models M (theory n)) (edge : Binary) (ar : Arithmetic (asPath edge))
+    (W : Code M) (wo : IsWellOrder W) (G : Real M)
+    (drop : DiagramRanking.Decreases W (Rel edge) G) (P : Real M) (root : Num M)
+    (start : ∃ a, member a W.field ∧ column G root a)
+    (belowRoot : ∃ y, member y P ∧ (y=root ∨ DiagramRanking.Path (Rel edge) y root)) :
+    ∃ x, member x P ∧ ∀ y, DiagramRanking.Path (Rel edge) y x → ¬member y P :=
+  pathMinimumOfStops hM edge ar P root (stopsAt_of_wellOrder hM edge W wo G drop root start) belowRoot
 
 private def selected (p : Binary) : OpenFormula sig [N,N,S] :=
   .conj (mm (fv .here) (.fvar (.there (.there .here)))) (at₂ p (fv .here) (fv (.there .here)))
@@ -319,13 +342,10 @@ private theorem cutModel_read {M : Structure.{0,0,0,0} sig} (p : Binary) (c : Na
   simp only [cutFormula,Formula.satisfies,at₂_read,cutNumeral_model,DiagramColumns.below_read]
   rfl
 
-/-- Seed-local reduction for the literal arithmetic cut. A chart is needed
-only if the root has an accepted certificate in the Henkin model. -/
-theorem cutMinimumFromRoot {n} {M : Structure.{0,0,0,0} sig} (hM : Theory.Models M (theory n))
+theorem cutMinimumOfStops {n} {M : Structure.{0,0,0,0} sig} (hM : Theory.Models M (theory n))
     (active : Unary) (edge : Binary) (c : Nat) (arith : Arithmetic (comparison active edge))
     (supply : Holds active (FormalEndpoint.number M c) →
-      ∃ (W : Code M) (G : Real M) (a : Num M), IsWellOrder W ∧ member a W.field ∧
-        column G (FormalEndpoint.number M c) a ∧ DiagramRanking.Decreases W (Rel edge) G) :
+      StopsAt edge (FormalEndpoint.number M c)) :
     (sentence (cutFormula (comparison active edge) c)).TrueIn M := by
   let r := comparison active edge
   let cap := FormalEndpoint.number M c
@@ -360,10 +380,9 @@ theorem cutMinimumFromRoot {n} {M : Structure.{0,0,0,0} sig} (hM : Theory.Models
       rcases edgeToRoot with ⟨na,_,_⟩|⟨na,_⟩|⟨_,rootActive,path⟩
       · exact (na ua).elim
       · exact (na ua).elim
-      · obtain ⟨W,G,a,wo,af,ranked,drop⟩ := supply rootActive
-        have pathAr : Arithmetic (asPath edge) := arith.2.2.2.2
-        obtain ⟨x,xq,minx⟩ := pathMinimumFromRoot hM edge pathAr W wo G drop Q cap
-          ⟨a,af,ranked⟩ ⟨u,uq,.inr path⟩
+      · have pathAr : Arithmetic (asPath edge) := arith.2.2.2.2
+        obtain ⟨x,xq,minx⟩ := pathMinimumOfStops hM edge pathAr Q cap
+          (supply rootActive) ⟨u,uq,.inr path⟩
         obtain ⟨xp,xk⟩ := (hQ _).mp xq
         refine ⟨x,xp,?_⟩
         intro y yx yp
@@ -382,6 +401,19 @@ theorem cutMinimumFromRoot {n} {M : Structure.{0,0,0,0} sig} (hM : Theory.Models
     · exact occupied ⟨y,(hQ _).mpr ⟨yp,yk⟩⟩
     · exact occupied ⟨y,(hQ _).mpr ⟨yp,yk⟩⟩
     · exact least _ lt yp
+
+/-- Seed-local reduction for the literal arithmetic cut. A chart is needed
+only if the root has an accepted certificate in the Henkin model. -/
+theorem cutMinimumFromRoot {n} {M : Structure.{0,0,0,0} sig} (hM : Theory.Models M (theory n))
+    (active : Unary) (edge : Binary) (c : Nat) (arith : Arithmetic (comparison active edge))
+    (supply : Holds active (FormalEndpoint.number M c) →
+      ∃ (W : Code M) (G : Real M) (a : Num M), IsWellOrder W ∧ member a W.field ∧
+        column G (FormalEndpoint.number M c) a ∧ DiagramRanking.Decreases W (Rel edge) G) :
+    (sentence (cutFormula (comparison active edge) c)).TrueIn M := by
+  apply cutMinimumOfStops hM active edge c arith
+  intro ha
+  obtain ⟨W,G,a,wo,af,ranked,drop⟩ := supply ha
+  exact stopsAt_of_wellOrder hM edge W wo G drop _ ⟨a,af,ranked⟩
 
 open CertifiedPresentation (guardedActive guardedStep)
 open CertifiedPresentation.Raw (tables good rawStep candidate checker)
@@ -432,11 +464,14 @@ private theorem original_binary (p : Binary) (x y : NT B F) (h : Arithmetic (at�
   unfold at₂ at h
   exact arith_before_subst _ _ h
 
-private theorem candidateArith (h : Nat) : Arithmetic (candidate (tables h)) := by
+theorem canonicalCandidateArith (h : Nat) :
+    Arithmetic (CertifiedPresentation.canonical (candidate (tables h))) := by
   have full := CertifiedPresentation.Raw.arithmetic h
   have active := original_unary (rowActive h) _ (show Arithmetic (asActive (rowActive h)) from full.1.1)
-  have can := original_binary (CertifiedPresentation.canonical (candidate (tables h))) _ _ active.2.2
-  exact original_binary _ _ _ can.1
+  exact original_binary _ _ _ active.2.2
+
+private theorem candidateArith (h : Nat) : Arithmetic (candidate (tables h)) :=
+  original_binary _ _ _ (canonicalCandidateArith h).1
 
 /-- The graph formulas used in the upstream certificate tables have an
 explicit standard correctness theorem. A standard root must retain its

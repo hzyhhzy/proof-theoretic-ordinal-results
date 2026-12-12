@@ -48,14 +48,23 @@ theorem acceptedSound (hM : Theory.Models M (theory (level+1))) (st : PositiveSt
 
 /-- Local decrease without supplying an interpretation of certificate labels.
 The valuation of every symbolic address is constructed in the given model. -/
-theorem transfer (hM : Theory.Models M (theory (level+1))) {W : OrdinalChart.Code M} (wo : OrdinalChart.IsWellOrder W)
+theorem transferTransitive (hM : Theory.Models M (theory (level+1))) {W : OrdinalChart.Code M}
+    (trans : ∀ {x y z}, W.lt x y → W.lt y z → W.lt x z)
     {E : Real M} {h w bits f b w' bits' : Num M}
     (rows : PositiveRows W E) (reflect : ReflectsLabelBlocks W E)
     (rep : CertificateRank.Rep W E h w bits f b) (ok : Accepted h w bits w' bits') :
     ∃ d g, W.lt d b ∧ CertificateRank.Rep W E h w' bits' g d := by
   obtain ⟨D,fixed⟩ := FragmentValuation.valuation hM (FragmentPairing.facts hM).2 W E w f b
-  let st : PositiveState M := ⟨W,E,D,h,w,bits,f,b,wo,rows,rep,fixed⟩
+  let st : PositiveState M := ⟨W,E,D,h,w,bits,f,b,trans,rows,rep,fixed⟩
   exact acceptedSound hM st reflect ok
+
+/-- Recover the original interface for well-ordered charts. -/
+theorem transfer (hM : Theory.Models M (theory (level+1))) {W : OrdinalChart.Code M} (wo : OrdinalChart.IsWellOrder W)
+    {E : Real M} {h w bits f b w' bits' : Num M}
+    (rows : PositiveRows W E) (reflect : ReflectsLabelBlocks W E)
+    (rep : CertificateRank.Rep W E h w bits f b) (ok : Accepted h w bits w' bits') :
+    ∃ d g, W.lt d b ∧ CertificateRank.Rep W E h w' bits' g d :=
+  transferTransitive hM wo.trans rows reflect rep ok
 
 /-- One chart and one standard finite clique initialize every forward mask
 of this width, while transfer handles all internally accepted descendants. -/
